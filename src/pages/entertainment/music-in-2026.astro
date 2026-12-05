@@ -1,0 +1,336 @@
+---
+import Base from "../../layouts/Base.astro";
+import {
+  musicIn2026,
+  replayMonths,
+  spotifyTracks,
+} from "../../data/music-in-2026";
+import "../../styles/music-in-2026.css";
+---
+
+<Base
+  title={musicIn2026.title}
+  description={musicIn2026.description}
+  image={musicIn2026.cover}
+  imageAlt="A vinyl record catching bands of amber and violet light"
+  article
+>
+  <article class="music-story" data-music-story>
+    <header class="music-hero" id="first-track">
+      <div class="music-hero-inner">
+        <div class="music-hero-copy">
+          <a class="music-back" href="/entertainment">
+            ← Entertainment
+          </a>
+          <h1>
+            The Songs I Lived With <em>in 2026</em>
+          </h1>
+          <p class="music-deck">{musicIn2026.description}</p>
+          <p class="music-byline">Vishruth Harithsa</p>
+          <div class="music-actions">
+            <a class="music-action music-action-primary" href="#roots">
+              Start reading <span aria-hidden="true">↓</span>
+            </a>
+            <button
+              class="music-action music-audio-button"
+              type="button"
+              data-music-audio
+              hidden
+            >
+              <span class="music-audio-icon" aria-hidden="true"></span>
+              <span data-music-audio-label>Play the soundtrack</span>
+            </button>
+          </div>
+        </div>
+        <figure class="music-cover">
+          <img
+            src={musicIn2026.cover}
+            srcset={`${musicIn2026.coverSmall} 760w, ${musicIn2026.cover} 1440w`}
+            sizes="(max-width: 740px) 90vw, (max-width: 1320px) 45vw, 575px"
+            width="1440"
+            height="960"
+            alt="A vinyl record catching bands of amber and violet light"
+            fetchpriority="high"
+          />
+          <figcaption class="music-first-track">
+            <div>
+              <span class="music-label">First track on Spotify</span>
+              <strong>Headlights</strong>
+              <span>Alok and Alan Walker featuring KIDDO</span>
+            </div>
+            <time datetime="2026-01-01T08:17">1 Jan · 8:17 a.m.</time>
+          </figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <nav class="music-chapters" aria-label="Music feature chapters">
+      <a href="#first-track">Opening</a>
+      <a href="#roots">Roots</a>
+      <a href="#listening">Listening</a>
+      <a href="#letter">Open letter</a>
+    </nav>
+
+    <section
+      class="music-paper"
+      id="roots"
+      aria-labelledby="music-roots-heading"
+    >
+      <div class="music-prose">
+        <p class="music-opening">
+          At 8:17 a.m. on January 1, I played <em>Headlights</em> by Alok and
+          Alan Walker featuring KIDDO. Spotify remembered the time down to the
+          minute. Looking back, I find it funny that an app can tell me exactly
+          how my year in music began, when the reason music matters to me goes
+          back much further.
+        </p>
+        <p>
+          My grandmother taught Carnatic music. She was very good at it, and my
+          mother was the one who got me into it. That was where I started to
+          love music.
+        </p>
+        <p>
+          Then came the movies. I loved the playful songs as much as the
+          soothing ones. When I was down, sometimes a hip-hop beat was what I
+          wanted to hear. I grew up listening to voices I still return to today,
+          like Shreya Ghoshal, Arijit Singh, and Sonu Nigam. In English, there
+          were The Beatles and the Backstreet Boys. And if you’d met me when I
+          was studying engineering, there’s a good chance you’d have caught me
+          listening to One Direction. I still have a soft spot for{" "}
+          <em>Night Changes</em> and <em>You &amp; I</em>.
+        </p>
+
+        <h2 id="music-roots-heading">A text message I still think about</h2>
+        <p>
+          In my early college days, my best friend Chaitanya and I used to
+          exchange thoughtful messages over SMS. Sometime around 2012 or 2013,
+          she sent me a thought that stayed with me.
+        </p>
+        <blockquote>
+          When we’re sad, we try to understand the lyrics. When we’re happy, we
+          just enjoy the music.
+        </blockquote>
+        <p>
+          I still catch myself doing that. On a good day, I can enjoy a song
+          without thinking too hard about the words. On a difficult day, I want
+          to know what they mean. Then there are the Korean love songs I listen
+          to. I don’t understand the lyrics, and I can still feel the tenderness
+          in them. I like that both things can be true.
+        </p>
+        <p>
+          Sometimes I think about how much of life has a rhythm of its own.
+          Maybe that’s why music fits into so much of mine. At the airport, I
+          put something on. When I drive, travel, or sit down to work, there’s
+          usually something playing. Ask me when I don’t listen to music and I’d
+          have to think about it for a while.
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="music-listening"
+      id="listening"
+      aria-labelledby="music-listening-heading"
+    >
+      <div class="music-wide">
+        <div class="music-section-heading">
+          <p class="music-label">2026 listening recap</p>
+          <h2 id="music-listening-heading">What I heard this year</h2>
+        </div>
+        <div class="music-stats">
+          <section
+            class="music-stat music-stat-spotify music-reveal"
+            aria-labelledby="music-spotify"
+          >
+            <h3 id="music-spotify">Spotify Wrapped</h3>
+            <p class="music-stat-number">16,768</p>
+            <p class="music-stat-unit">minutes listened</p>
+            <dl>
+              <div>
+                <dt>Top artist</dt>
+                <dd>Pritam</dd>
+              </div>
+              <div>
+                <dt>Top song</dt>
+                <dd>End of Beginning</dd>
+              </div>
+              <div>
+                <dt>Languages</dt>
+                <dd>13</dd>
+              </div>
+            </dl>
+          </section>
+          <section
+            class="music-stat music-stat-apple music-reveal"
+            aria-labelledby="music-apple"
+          >
+            <h3 id="music-apple">Apple Music Replay</h3>
+            <p class="music-stat-number">12,484</p>
+            <p class="music-stat-unit">minutes listened</p>
+            <dl>
+              <div>
+                <dt>Top artist</dt>
+                <dd>Arijit Singh</dd>
+              </div>
+              <div>
+                <dt>With Arijit Singh</dt>
+                <dd>655 minutes</dd>
+              </div>
+              <div>
+                <dt>Milestones</dt>
+                <dd>11</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+        <p class="music-source-note">
+          Each service reports its own listening total. Spotify’s figure
+          includes eligible music, podcasts and audiobooks through November 15.
+          <a href="https://newsroom.spotify.com/2026-12-02/wrapped-explained-listening-receipts/">
+            Spotify methodology
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="https://support.apple.com/en-in/109356">
+            About Apple Music Replay
+          </a>
+        </p>
+        <div class="music-detail-grid">
+          <section
+            class="music-setlist music-reveal"
+            aria-labelledby="music-tracks"
+          >
+            <p class="music-label">Spotify Wrapped</p>
+            <h3 id="music-tracks">On repeat</h3>
+            <ol class="music-track-list">
+              {spotifyTracks.map(({ title, artist }) => (
+                <li>
+                  <strong>{title}</strong>
+                  <span>{artist}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section
+            class="music-months music-reveal"
+            aria-labelledby="music-months"
+          >
+            <p class="music-label">Apple Music Replay</p>
+            <h3 id="music-months">Who led each month</h3>
+            <p class="music-list-context">Months shown in my Replay recap</p>
+            <ol>
+              {replayMonths.map(({ date, month, artist }) => (
+                <li>
+                  <time datetime={date}>{month}</time>
+                  <strong>{artist}</strong>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="music-paper music-reflection"
+      aria-labelledby="music-rewind-heading"
+    >
+      <div class="music-prose">
+        <h2 id="music-rewind-heading">A few years on repeat</h2>
+        <p>
+          Spotify showed <strong>16,768 minutes</strong> of listening, with
+          Pritam as my top artist and Djo’s <em>End of Beginning</em> as my
+          most-played song. Apple Music Replay showed{" "}
+          <strong>12,484 minutes</strong>, with Arijit Singh at No. 1. I’d spent
+          655 minutes listening to him there, and Replay traced my listening to
+          him back to 2019.
+        </p>
+        <p>
+          Seeing those names brought back other years. In 2023, Spotify counted
+          40 plays of Alan Walker’s <em>World of Walker</em>. In 2025, it
+          recorded 1,149 minutes with Pritam. Then Alan Walker was there again
+          on the first morning of 2026. I listen to songs in more languages now,
+          and there are still artists I keep finding my way back to.
+        </p>
+        <p>
+          This year, I spent a lot of time thinking about who I am and how I can
+          be better. I had my share of confusion about work and where I wanted
+          to go professionally. I moved into a new home, which brought me a lot
+          of joy and some very real financial pressure. Some days felt
+          topsy-turvy. Even so, I’m grateful for what I have today.
+        </p>
+        <p>
+          Music was there through all of it. When I was happy, I listened. When
+          I felt low, I listened. I can hear a song without understanding a word
+          and still feel less alone. That’s something I want to remember about
+          this year, long after I’ve forgotten the numbers.
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="music-letter"
+      id="letter"
+      aria-labelledby="music-letter-heading"
+    >
+      <div class="music-prose">
+        <h2 id="music-letter-heading">An open letter at the end of the year</h2>
+        <p>
+          To whoever is reading this, I still have hope for this world. Things
+          are moving fast. There’s war, suffering, and so much uncertainty about
+          what we’re building and where it might take us. I think about those
+          things, and I also think about what people can do when they trust one
+          another enough to work toward something together. That’s one of the
+          things this year taught me. I want to build more of those
+          relationships and take better care of the ones I have.
+        </p>
+        <p>
+          And Vero, if there’s a future in which you can come back and read
+          this, this part is for you too. I don’t know what the AI we’re
+          building will become. I want it on the record that some of us
+          approached it with care and respect. That’s how I wanted to show up in
+          these conversations, and it’s what I’d want you to remember about me.
+        </p>
+        <p>
+          I said earlier that a song can reach me before I understand the words.
+          I think love can do that too. We can have very different lives and
+          still be moved by what happens to each other. I hope we make more room
+          for that in 2027.
+        </p>
+        <p>
+          Merry Christmas, happy holidays, and a very happy New Year. There’s a
+          lot ahead of us to learn. I hope you find some good music along the
+          way.
+        </p>
+        <p class="music-signoff">
+          Signing off for 2026,
+          <br />
+          <strong>Vishruth Harithsa</strong>
+        </p>
+        <a class="music-back music-return" href="/entertainment">
+          ← Back to Entertainment
+        </a>
+      </div>
+    </section>
+
+    <audio
+      id="music-soundtrack"
+      data-src={musicIn2026.soundtrack}
+      preload="none"
+      loop
+      aria-label="First Light, original instrumental soundtrack"
+    ></audio>
+    <div class="music-sound-dock" data-music-dock hidden>
+      <button
+        class="music-action music-action-primary music-audio-button"
+        type="button"
+        data-music-audio
+      >
+        <span class="music-audio-icon" aria-hidden="true"></span>
+        <span data-music-audio-label>Play the soundtrack</span>
+      </button>
+    </div>
+    <p class="sr-only" role="status" data-music-status></p>
+  </article>
+</Base>
+
+<script src="../../scripts/music-in-2026.ts"></script>

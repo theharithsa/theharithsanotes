@@ -3,6 +3,7 @@ import FilterPanel from "../components/FilterPanel.astro";
 import PageParagraphs from "../components/PageParagraphs.astro";
 import Base from "../layouts/Base.astro";
 import ScreenArt from "../components/ScreenArt.astro";
+import { musicIn2026 } from "../data/music-in-2026";
 import { getScreenNotes, getArticles, getJournalPage } from "../lib/journal";
 const page = await getJournalPage("entertainment");
 import { formatDate } from "../lib/content";
@@ -28,6 +29,26 @@ const senna = articles.find((article) =>
     </div>
   </section>
   <PageParagraphs paragraphs={page.paragraphs} />
+  <section class="wrap" aria-labelledby="music-feature-heading">
+    <a class="music-feature" href={musicIn2026.path}>
+      <img
+        src={musicIn2026.cover}
+        srcset={`${musicIn2026.coverSmall} 760w, ${musicIn2026.cover} 1440w`}
+        sizes="(max-width: 640px) 90vw, 45vw"
+        alt=""
+        width="1440"
+        height="960"
+      />
+      <div class="music-feature-copy">
+        <span class="eyebrow">Music · 2026</span>
+        <h2 id="music-feature-heading">{musicIn2026.title}</h2>
+        <p>{musicIn2026.description}</p>
+        <span class="music-feature-link">
+          Explore the year <span aria-hidden="true">↗</span>
+        </span>
+      </div>
+    </a>
+  </section>
   {lead && (
     <section class="wrap space screen-lead">
       <a href={`/entertainment/${lead.slug}`} tabindex="-1" aria-hidden="true">
@@ -148,3 +169,60 @@ const senna = articles.find((article) =>
     </section>
   )}
 </Base>
+
+<style>
+  .music-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    color: #fff2df;
+    background: #15172c;
+    border-radius: 1rem;
+    overflow: hidden;
+    text-decoration: none;
+    margin-block: clamp(1.5rem, 4vw, 3rem);
+  }
+  .music-feature img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 12rem;
+    object-fit: cover;
+    object-position: 61% center;
+  }
+  .music-feature-copy {
+    align-self: center;
+    padding: clamp(1.35rem, 4vw, 3.25rem);
+  }
+  .music-feature-copy h2 {
+    margin: 0.6rem 0 0.7rem;
+    line-height: 1.12;
+    font-size: clamp(1.6rem, 3.1vw, 3rem);
+  }
+  .music-feature-copy p {
+    max-width: 38ch;
+    margin-block: 0 1.2rem;
+    color: #e3d9d2;
+  }
+  .music-feature-copy .eyebrow,
+  .music-feature-link {
+    color: #ffd099;
+  }
+  .music-feature-link {
+    font-family: var(--sans);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .music-feature:hover .music-feature-link {
+    color: #fff2df;
+  }
+  @media (max-width: 640px) {
+    .music-feature {
+      grid-template-columns: 1fr;
+    }
+    .music-feature img {
+      height: auto;
+      aspect-ratio: 2;
+    }
+  }
+</style>
