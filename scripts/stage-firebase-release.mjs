@@ -46,6 +46,7 @@ await mkdir("archives", { recursive: true });
 const root = await mkdtemp(path.resolve("archives", `firebase-${namespace}-`));
 const functionId = namespace === "live" ? "journalLive" : "journalPreview";
 const image = /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i;
+const soundtrack = /^audio\/[-\w]+\.mp3$/i;
 const archive = /\.(?:gz|tar|tgz|zip|7z)$/i;
 const redirects = [];
 let hostingBytes = 0;
@@ -72,7 +73,7 @@ for (const entry of await readdir("dist/client", {
     throw new Error(`Unexpected archive in the Hosting build: ${relative}`);
   }
   const bytes = await readFile(file);
-  if (!image.test(relative)) {
+  if (!image.test(relative) && !soundtrack.test(relative)) {
     const destination = path.join(root, "hosting", relative);
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, bytes);
@@ -80,7 +81,7 @@ for (const entry of await readdir("dist/client", {
     continue;
   }
   if (!/^[-\w./]+$/.test(relative))
-    throw new Error(`Unsupported artwork path: ${relative}`);
+    throw new Error(`Unsupported public media path: ${relative}`);
   const sourceExt = path.extname(relative).toLowerCase();
   const optimize = /^\.(png|jpe?g)$/.test(sourceExt) && bytes.length > 200_000;
   const rendition = optimize
