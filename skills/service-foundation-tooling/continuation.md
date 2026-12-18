@@ -1,3 +1,9 @@
+# Current foundation and Pages workflow
+
+PRs #123 and #125 ship curated public guides, screenshots and the demo through the GitHub Pages workflow. The foundation check builds the public documentation and validates PR documentation decisions. The latest music release, PR #143, updated the curated release index. For future public guide or demo changes, validate the Pages build locally and check its published result after release.
+
+## Historical tooling work
+
 # CMS execution-report maintenance
 
 Issue #23 adds scripts/run_foundation_tests.py to run the existing unittest discovery suite with real JUnit outcomes/durations. check.sh delegates to it; Foundation checks uploads only the bounded XML report. The trusted observer hashes case identities and drops error text. No template version bump: this is application-specific reporting. Existing foundation policy/schema behavior remains covered by the original suite.

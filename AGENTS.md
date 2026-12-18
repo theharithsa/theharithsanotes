@@ -2,14 +2,14 @@
 
 ## Project context
 
-Owner: Vishruth Harithsa, Senior Customer Success Engineer at Dynatrace, Bengaluru. TypeScript first; explicit types, async/await, proper error handling, no production console.log, no privileged browser credentials. Pin exact package versions. Never print secrets or copy environment values into source. This project is the personal site at theharithsa.com, using the specifically supplied RUM tag and Firebase project; do not substitute demo tenants. For future DQL always use an explicit time range, suppress duplicate Davis problems, and use ACTIVE/CLOSED with event.name/event.status/event.category.
+Owner: Vishruth Harithsa, Senior Customer Success Engineer at Dynatrace, Bengaluru. TypeScript first; explicit types, async/await, proper error handling, no production console.log, no privileged browser credentials. Pin exact package versions. Never print secrets or copy environment values into source. This project is the personal site at theharithsanotes.com, using the specifically supplied RUM tag and Firebase project; do not substitute demo tenants. For future DQL always use an explicit time range, suppress duplicate Davis problems, and use ACTIVE/CLOSED with event.name/event.status/event.category.
 
 - Follow current human instructions and [authorization boundaries](.agents/skills/app-launchpad/references/safety.md).
 - Resolve consequential unknowns through [discovery](.agents/skills/app-launchpad/references/discovery.md).
 - Preserve existing work under [safety](.agents/skills/app-launchpad/references/safety.md).
 - Use [issue-linked PR delivery](.agents/skills/app-launchpad/references/github-release.md).
 - Apply the [secrets and trust policy](.agents/skills/app-launchpad/references/safety.md).
-- Maintain [service skills and continuation](.agents/skills/app-launchpad/references/services.md).
+- Update the relevant [repository skills and continuation](skills/README.md) with every project change. Include those updates in the same PR and follow the [service maintenance policy](.agents/skills/app-launchpad/references/services.md).
 - Run applicable [tests](.agents/skills/app-launchpad/references/testing.md).
 - Report only [source-owned evidence](.agents/skills/app-launchpad/references/evidence.md).
 - Apply [illustration selection](.agents/skills/app-launchpad/references/illustrations.md) and [template versioning](docs/versioning.md).
