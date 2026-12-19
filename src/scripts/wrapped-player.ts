@@ -6,7 +6,10 @@ function mountPlayer(player: HTMLElement): void {
   );
   const stage = player.querySelector<HTMLElement>("[data-stage]");
   const controls = player.querySelector<HTMLElement>("[data-controls]");
-  const start = player.querySelector<HTMLButtonElement>("[data-start]");
+  const startSound =
+    player.querySelector<HTMLButtonElement>("[data-start-sound]");
+  const startMuted =
+    player.querySelector<HTMLButtonElement>("[data-start-muted]");
   const previous = player.querySelector<HTMLButtonElement>("[data-previous]");
   const next = player.querySelector<HTMLButtonElement>("[data-next]");
   const play = player.querySelector<HTMLButtonElement>("[data-play]");
@@ -23,7 +26,8 @@ function mountPlayer(player: HTMLElement): void {
     !stories.length ||
     !stage ||
     !controls ||
-    !start ||
+    !startSound ||
+    !startMuted ||
     !previous ||
     !next ||
     !play ||
@@ -42,6 +46,9 @@ function mountPlayer(player: HTMLElement): void {
   let index = 0;
   let playing = false;
   let soundOn = false;
+  let openingRequest = 0;
+  let openingPending = false;
+  let openingAnimations: Animation[] = [];
   let onScreen = true;
   let remaining = millisecondsPerStory;
   let timer: number | undefined;
@@ -53,16 +60,75 @@ function mountPlayer(player: HTMLElement): void {
     feedback!.hidden = !message;
   }
 
-  function stopClock(): void {
+  function clearOpeningAnimation(): void {
+    for (const animation of openingAnimations) animation.cancel();
+    openingAnimations = [];
+  }
+
+  function animateOpening(): void {
+    clearOpeningAnimation();
+    if (motion.matches) return;
+    const cover = stories[0];
+    const titles = Array.from(cover.querySelectorAll(".wrapped-lockup > span"));
+    const cues = [
+      ...titles.map((element, order) => ({
+        element,
+        delay: order * 500,
+        duration: 470,
+        from: { opacity: 0, translate: "0 34%", clipPath: "inset(64% 0 0)" },
+        to: { opacity: 1, translate: "0 0", clipPath: "inset(-20% -4%)" },
+      })),
+      {
+        element: cover.querySelector(".wrapped-art-halo"),
+        delay: 120,
+        duration: 850,
+        from: { opacity: 0, scale: ".55", rotate: "-18deg" },
+        to: { opacity: 0.85, scale: "1", rotate: "0deg" },
+      },
+      {
+        element: cover.querySelector(".wrapped-art-print"),
+        delay: 500,
+        duration: 630,
+        from: {
+          opacity: 0,
+          translate: "15% 12%",
+          scale: ".72",
+          rotate: "-11deg",
+        },
+        to: { opacity: 1, translate: "0 0", scale: "1", rotate: "0deg" },
+      },
+      {
+        element: cover.querySelector(".wrapped-lede"),
+        delay: 1_250,
+        duration: 410,
+        from: { opacity: 0, translate: "0 28%" },
+        to: { opacity: 1, translate: "0 0" },
+      },
+    ];
+    for (const cue of cues) {
+      if (!cue.element) continue;
+      openingAnimations.push(
+        cue.element.animate([cue.from, cue.to], {
+          delay: cue.delay,
+          duration: cue.duration,
+          easing: "cubic-bezier(.2,.75,.27,1)",
+          fill: "backwards",
+        }),
+      );
+    }
+  }
+
+  function stopClock(pauseAudio = true): void {
     if (timer !== undefined) {
       clearTimeout(timer);
       remaining = Math.max(0, remaining - (performance.now() - scheduledAt));
       timer = undefined;
     }
-    audio!.pause();
+    if (pauseAudio) audio!.pause();
   }
 
   function syncClock(): void {
+    if (openingPending) return;
     if (!playing || document.hidden || !onScreen) {
       stopClock();
       return;
@@ -71,6 +137,15 @@ function mountPlayer(player: HTMLElement): void {
       scheduledAt = performance.now();
       timer = window.setTimeout(() => {
         timer = undefined;
+        if (soundOn && !audio!.paused && !audio!.ended) {
+          const untilBoundary =
+            (index + 1) * millisecondsPerStory - audio!.currentTime * 1_000;
+          if (untilBoundary > 50) {
+            remaining = Math.min(millisecondsPerStory, untilBoundary);
+            syncClock();
+            return;
+          }
+        }
         if (index === stories.length - 1) {
           playing = false;
           remaining = millisecondsPerStory;
@@ -78,7 +153,7 @@ function mountPlayer(player: HTMLElement): void {
           audio!.pause();
           return;
         }
-        showStory(index + 1);
+        showStory(index + 1, false, true, true);
       }, remaining);
     }
     if (!soundOn || !audio!.paused) return;
@@ -104,7 +179,9 @@ function mountPlayer(player: HTMLElement): void {
     previous!.disabled = index === 0;
     next!.disabled = index === stories.length - 1;
     select!.value = String(index + 1);
-    play!.textContent = playing ? "Pause" : "Play";
+    play!.textContent = playing || openingPending ? "Pause" : "Play";
+    startSound!.disabled = openingPending;
+    stories[0].toggleAttribute("data-loading-sound", openingPending);
     sound!.setAttribute("aria-pressed", String(soundOn));
     const posterSource = stories[index].dataset.poster;
     if (posterSource) {
@@ -114,6 +191,11 @@ function mountPlayer(player: HTMLElement): void {
   }
 
   function setPlaying(value: boolean): void {
+    if (openingPending) {
+      openingRequest++;
+      openingPending = false;
+      setFeedback("");
+    }
     playing = value;
     renderControls();
     syncClock();
@@ -124,15 +206,30 @@ function mountPlayer(player: HTMLElement): void {
     if (art?.dataset.art && !art.hasAttribute("src")) art.src = art.dataset.art;
   }
 
-  function showStory(target: number, jump = false, updateUrl = true): void {
+  function showStory(
+    target: number,
+    jump = false,
+    updateUrl = true,
+    keepSound = false,
+  ): void {
     if (target < 0 || target >= stories.length) return;
     const former = stories[index];
     const restoreFocus = former.contains(document.activeElement);
-    stopClock();
+    stopClock(!keepSound);
+    if (target !== 0) clearOpeningAnimation();
     former.hidden = true;
     delete former.dataset.enter;
     index = target;
-    remaining = millisecondsPerStory;
+    remaining =
+      keepSound && soundOn && !audio!.paused
+        ? Math.max(
+            0,
+            Math.min(
+              millisecondsPerStory,
+              (index + 1) * millisecondsPerStory - audio!.currentTime * 1_000,
+            ),
+          )
+        : millisecondsPerStory;
     const story = stories[index];
     story.hidden = false;
     story.dataset.enter = "";
@@ -172,26 +269,95 @@ function mountPlayer(player: HTMLElement): void {
     showStory(target, jump, false);
   }
 
-  start.addEventListener("click", () => {
-    playing = !motion.matches;
-    showStory(1);
-  });
+  async function beginOpening(
+    withSound: boolean,
+    fromBanner = false,
+  ): Promise<void> {
+    const jump = index !== 0;
+    setPlaying(false);
+    clearOpeningAnimation();
+    soundOn = false;
+    showStory(0, jump, !fromBanner);
+    if (!withSound || (fromBanner && motion.matches) || document.hidden) {
+      animateOpening();
+      if (!fromBanner && !motion.matches && !document.hidden) setPlaying(true);
+      return;
+    }
+
+    const soundtrack = audio!.dataset.src;
+    if (!soundtrack) return;
+    const request = ++openingRequest;
+    openingPending = true;
+    renderControls();
+    setFeedback("Loading soundtrack…");
+    const timeout = window.setTimeout(() => {
+      if (request !== openingRequest || !openingPending) return;
+      setPlaying(false);
+      animateOpening();
+      setFeedback("The soundtrack is taking a while. Try again or play muted.");
+    }, 8_000);
+    try {
+      if (!audio!.hasAttribute("src")) audio!.src = soundtrack;
+      audio!.currentTime = 0;
+      await audio!.play();
+      if (request !== openingRequest) return;
+      openingPending = false;
+      soundOn = true;
+      remaining = Math.max(
+        0,
+        millisecondsPerStory - audio!.currentTime * 1_000,
+      );
+      setFeedback("");
+      animateOpening();
+      setPlaying(true);
+    } catch (error) {
+      if (request !== openingRequest) return;
+      openingPending = false;
+      renderControls();
+      animateOpening();
+      if (
+        fromBanner &&
+        error instanceof DOMException &&
+        error.name === "NotAllowedError"
+      ) {
+        setFeedback("Select Play with sound to start the soundtrack.");
+      } else {
+        setFeedback("The soundtrack is unavailable. You can still play muted.");
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  startSound.addEventListener("click", () => void beginOpening(true));
+  startMuted.addEventListener("click", () => void beginOpening(false));
   previous.addEventListener("click", () => move(index - 1));
   next.addEventListener("click", () => move(index + 1));
-  play.addEventListener("click", () => setPlaying(!playing));
+  play.addEventListener("click", () =>
+    setPlaying(!(playing || openingPending)),
+  );
   select.addEventListener("change", () => move(Number(select.value) - 1));
   player.querySelector("[data-replay]")?.addEventListener("click", () => {
-    playing = !motion.matches;
-    showStory(0);
+    void beginOpening(soundOn);
   });
   sound.addEventListener("click", () => {
+    if (openingPending) {
+      setPlaying(false);
+      return;
+    }
     soundOn = !soundOn;
     if (!soundOn) audio.pause();
     renderControls();
     syncClock();
   });
   window.addEventListener("hashchange", () => applyHash(true));
-  document.addEventListener("visibilitychange", syncClock);
+  document.addEventListener("visibilitychange", () => {
+    if (openingPending && document.hidden) setPlaying(false);
+    else syncClock();
+  });
+  motion.addEventListener("change", () => {
+    if (motion.matches) clearOpeningAnimation();
+  });
 
   player.addEventListener("keydown", (event) => {
     const target = event.target;
@@ -207,7 +373,7 @@ function mountPlayer(player: HTMLElement): void {
       !target.closest("a,button")
     ) {
       event.preventDefault();
-      setPlaying(!playing);
+      setPlaying(!(playing || openingPending));
     }
   });
 
@@ -244,7 +410,8 @@ function mountPlayer(player: HTMLElement): void {
   new IntersectionObserver(
     ([entry]) => {
       onScreen = entry.isIntersecting;
-      syncClock();
+      if (openingPending && !onScreen) setPlaying(false);
+      else syncClock();
     },
     { threshold: 0.2 },
   ).observe(stage);
@@ -288,11 +455,22 @@ function mountPlayer(player: HTMLElement): void {
 
   poster.addEventListener("click", () => setPlaying(false));
 
-  if (motion.matches) start.textContent = "Start reading";
+  if (motion.matches) startMuted.textContent = "Start reading";
   controls.hidden = false;
-  start.hidden = false;
+  startSound.hidden = false;
+  startMuted.hidden = false;
   renderControls();
+  const initialUrl = new URL(location.href);
+  const soundRequested = initialUrl.searchParams.get("play") === "sound";
+  if (soundRequested) {
+    initialUrl.searchParams.delete("play");
+    history.replaceState(history.state, "", initialUrl);
+  }
   applyHash(false);
+  if (!initialUrl.hash || initialUrl.hash === "#story-01") {
+    if (soundRequested) void beginOpening(true, true);
+    else animateOpening();
+  }
   if (index > 0)
     requestAnimationFrame(() =>
       stories[index].scrollIntoView({ block: "start" }),

@@ -1,5 +1,9 @@
 # Hosting storage cap and local archives / issue #90
 
+## Coding Wrapped opening / issue #149
+
+The homepage can request audio playback. The Wrapped player starts the cover cues with the soundtrack once the browser permits playback, keeps the track continuous between cards, and offers an explicit play button when a browser requires a tap. The desktop figures use the December 17 through 19 sample. The Mac mini figures cover shortcuts and window changes. The Windows figures are aggregate completed turns from the local Codex app, deduplicated by turn ID. The linked PR carries check and release evidence.
+
 ## Coding Wrapped 2026 / issue #147
 
 The public homepage banner opens the Astro route at /wrapped/2026. The bundled snapshot reconciles the supplied GitHub overview, repository export and daily calendar. The site keeps restricted contributions aggregate and publishes the December desktop sample as counts. The 20 story images and soundtrack come from the supplied recap. Story controls and the data explorer run locally in the browser. The full reading view works without JavaScript.

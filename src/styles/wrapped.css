@@ -230,10 +230,25 @@ body:has(.wrapped) {
 .wrapped .wrapped-button:focus-visible {
   outline-color: var(--scene-ink, var(--wrap-ink));
 }
+.wrapped-muted-start {
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
 .wrapped-quiet-link {
   color: inherit;
   font-weight: 790;
   text-underline-offset: 0.24em;
+}
+.wrapped-windows-aside {
+  margin-block-start: 0.85rem !important;
+  max-inline-size: 45ch;
+  font-size: 1rem;
+  line-height: 1.45;
 }
 .wrapped-date {
   margin-block-start: 1rem !important;
@@ -320,10 +335,10 @@ body:has(.wrapped) {
   text-wrap: balance;
 }
 
-.wrapped-scene[data-enter] .scene-copy {
+.wrapped-scene:not(.wrapped-opening)[data-enter] .scene-copy {
   animation: wrapped-entrance 420ms cubic-bezier(0.2, 0.72, 0.28, 1) both;
 }
-.wrapped-scene[data-enter] .wrapped-art-print {
+.wrapped-scene:not(.wrapped-opening)[data-enter] .wrapped-art-print {
   animation: wrapped-press 540ms cubic-bezier(0.19, 0.82, 0.32, 1.2) both;
 }
 
@@ -399,6 +414,9 @@ body:has(.wrapped) {
   color: var(--wrap-outline);
   border-color: var(--wrap-dark-line);
   cursor: not-allowed;
+}
+.wrapped-opening[data-loading-sound] [data-start-sound] {
+  cursor: progress;
 }
 .wrapped-feedback {
   padding-block: 0 0.85rem;

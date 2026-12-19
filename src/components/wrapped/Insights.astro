@@ -3,6 +3,8 @@ import Bars from "./Bars.astro";
 import {
   formatCount,
   wrappedGitHub,
+  wrappedDesktopPeriod,
+  wrappedWindowsCodex,
   wrappedHistory,
   wrappedPeriod,
   wrappedRepositories,
@@ -322,9 +324,9 @@ const projects = [
     </ul>
   </section>
 
-  <section class="wrapped-section wrapped-charts" aria-label="Desktop habits">
+  <section class="wrapped-section wrapped-charts" aria-label="Mac mini habits">
     <div>
-      <p class="wrapped-chart-title">Shortcuts on repeat</p>
+      <p class="wrapped-chart-title">Mac mini shortcuts on repeat</p>
       <ul class="wrapped-shortcuts">
         {Object.entries(wrappedHistory.shortcuts).map(([key, count]) => (
           <li>
@@ -339,17 +341,41 @@ const projects = [
       </p>
     </div>
     <Bars
-      title="Window changes by app"
+      title="Mac mini window changes by app"
       values={Object.entries(wrappedHistory.windowChanges).map(
         ([label, count]) => ({ label, count }),
       )}
     />
   </section>
 
+  <section class="wrapped-section" aria-labelledby="wrapped-windows-title">
+    <h3 id="wrapped-windows-title">Meanwhile, on my Windows PC</h3>
+    <p>
+      I opened Codex for one small thing. My busiest session finished{" "}
+      {wrappedWindowsCodex.busiestSession} turns.
+    </p>
+    <dl class="wrapped-highlight-strip">
+      <div>
+        <dt>Completed Codex turns</dt>
+        <dd>{wrappedWindowsCodex.completedTurns}</dd>
+      </div>
+      <div>
+        <dt>Windows Codex sessions</dt>
+        <dd>{wrappedWindowsCodex.sessions}</dd>
+      </div>
+      <div>
+        <dt>Most turns in one session</dt>
+        <dd>{wrappedWindowsCodex.busiestSession}</dd>
+      </div>
+    </dl>
+  </section>
+
   <p class="wrapped-method">
     The figures come from my{" "}
-    <a href={wrappedGitHub}>GitHub contribution snapshot</a>. Desktop counts
-    cover a partial December 17 through 19 sample through 9:38 a.m. IST on the 19th.
-    Window changes count events for the apps shown.
+    <a href={wrappedGitHub}>GitHub contribution snapshot</a>. The desktop sample
+    covers
+    {wrappedDesktopPeriod}. Shortcut and window-change counts come from Mac mini
+    Computer History. The Windows figures count completed turns recorded by the
+    local Codex app during the same window.
   </p>
 </section>
