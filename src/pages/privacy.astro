@@ -23,11 +23,18 @@ const page = await getJournalPage("privacy");
     </p>
     <h2>Analytics and site performance</h2>
     <p>
-      If you choose “Allow analytics”, this site loads Google Analytics through
-      Firebase (measurement ID G-VZF9P08XB9) and Dynatrace Real User Monitoring.
-      These services help understand page visits, browser performance, and
-      technical errors. Providers may process browser, device, network, and
-      cookie identifiers according to their settings and policies.
+      Public pages send cookieless Google Analytics signals by default. On
+      public blog articles, I also measure how long the article body is visible
+      in the foreground. The article slug and measured duration go to Google
+      Analytics and Dynatrace. Dynatrace receives a random identifier for the
+      current article visit so it can combine intervals from the same visit. You
+      can turn off these measurements using Analytics settings in the footer.
+    </p>
+    <p>
+      If you choose “Allow analytics cookies”, Google Analytics can use its
+      analytics cookies and Dynatrace Real User Monitoring can collect browser
+      performance and error data. Providers may process browser, device,
+      network, and cookie identifiers according to their settings and policies.
     </p>
     <p>
       Advertising consent is denied. The site does not intentionally send search
@@ -70,15 +77,14 @@ const page = await getJournalPage("privacy");
     <p>
       Your choice is stored in your browser under{" "}
       <code>harithsa.analytics.v1</code>. If browser storage is blocked, it
-      applies only to the current page. You can revisit this choice below or in
-      the footer. Withdrawing consent reloads the page to stop the loaded
-      monitoring scripts. Existing provider cookies may remain until removed
-      through browser settings; withdrawal does not delete previously collected
-      data.
+      applies only to the current page. You can revisit it below or in the
+      footer. Changing the setting reloads the page when needed to stop loaded
+      monitoring scripts. You can remove existing provider cookies in your
+      browser. Turning analytics off applies to future collection.
     </p>
     <p>
       <button class="button" data-privacy-settings>
-        Manage cookie settings
+        Manage analytics settings
       </button>
     </p>
     <h2>Display preferences</h2>
@@ -103,6 +109,6 @@ const page = await getJournalPage("privacy");
       me through <a href="https://www.linkedin.com/in/theharithsa/">LinkedIn</a>
       .
     </p>
-    <p>Last updated: 6 November 2026.</p>
+    <p>Last updated: 20 December 2026.</p>
   </div>
 </Base>

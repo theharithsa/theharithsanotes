@@ -379,26 +379,29 @@ const graph = [
             Workspace
           </a>
           <button class="text-button" data-privacy-settings>
-            Cookie settings
+            Analytics settings
           </button>
         </div>
       </div>
     </footer>
     <aside class="consent-banner" aria-label="Analytics preferences" hidden>
       <div>
-        <strong>A little note on cookies</strong>
+        <strong>Analytics settings</strong>
         <p>
-          With your permission, I use Google Analytics and Dynatrace to
-          understand what’s useful and keep this site working well.{" "}
-          <a href="/privacy">Privacy details</a>
+          By default, I measure public page visits and article reading time
+          without analytics cookies. You can turn analytics off or allow
+          analytics cookies. <a href="/privacy">Privacy details</a>
         </p>
       </div>
       <div class="consent-actions">
         <button class="button button-outline" data-consent="denied">
-          Only essential
+          Turn analytics off
+        </button>
+        <button class="button button-outline" data-consent="cookieless">
+          Use analytics without cookies
         </button>
         <button class="button" data-consent="granted">
-          Allow analytics
+          Allow analytics cookies
         </button>
       </div>
     </aside>

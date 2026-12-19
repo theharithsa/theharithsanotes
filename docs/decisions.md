@@ -8,7 +8,7 @@
 | Stack | Astro 7.4.5, TypeScript 5.9.3, static generation | Implementation choice for article SEO and simple hosting; no backend needed |
 | Repository | theharithsa/theharithsanotes, private, generated from App Launchpad 1.9.0 | Explicit user answer; source revision in project.json |
 | Hosting | Firebase Hosting project the-harithsa-notes-94, eventual domain theharithsa.com | Explicit user choice; preview first, existing domain intact until cutover |
-| Privacy | Supplied Firebase GA4/Dynatrace RUM behind opt-in, ads denied, no identity/replay, local export off | Conservative implementation within requested analytics; tenant receipts pending |
+| Privacy | Cookieless public analytics by default with a footer opt-out. Analytics cookies and Dynatrace RUM require permission. Ads, identity, replay and preview exports stay off. | Owner requested the footer opt-out. See [browser analytics](cms-observability.md#browser-analytics-and-article-reading-time). |
 | Data/auth | Local article JSON; no account, database, newsletter storage or forms | No requested durable writes; external profiles own transactions |
 | License | Inherited MIT notice preserved; no additional source license granted | Private source requested |
 | Release | Feature branch and issue-linked PR; preview before production cutover | No direct main push, merge or DNS change performed |

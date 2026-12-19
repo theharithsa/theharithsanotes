@@ -48,7 +48,30 @@ Check fields against the event or span that owns them. Application events retain
 
 On application HTTP spans, check `http.route` and `http.response.status_code`. Dependency spans can have an error without an HTTP status or route. Check error messages only on failed spans. Error messages emitted by the app are bounded summaries, with raw error text and full request URLs excluded. Use an explicit release window when comparing coverage with older events.
 
-Consent-based public RUM sends `content.viewed` and `content.read_completed` for blog articles and one `content.search_query` per search overlay opening after a public results response. Reading completion means the end of the article was visible at least ten seconds after the view signal. Search events carry only a result-presence flag. Searches that can include invited posts are excluded. These events use the `harithsa-notes.reader` provider and describe browser activity.
+### Browser analytics and article reading time
+
+Public production pages send cookieless signals to the existing GA4 stream by default. Analytics settings in the footer turns them off or lets the reader allow analytics cookies and Dynatrace RUM. Previously saved preferences still apply. Workspace, account, private reading, standalone search, and preview pages are excluded. Advertising and replay remain disabled by the site.
+
+The public blog template marks the article body. The browser adds time while that body intersects the viewport in a visible tab. It sends whole milliseconds when entering the background or leaving the page. If the reader returns, the next event reports only the additional time. Intervals shorter than one second stay pending for the next report, and individual reports are capped at 30 minutes. This measures time with the article visible, which can include time with no interaction.
+
+- **Dynatrace** receives `content.read_time` from the existing web Function’s same-origin reader endpoint. Events carry `content.slug`, `content.read_time_ms` and an in-memory `content.view_id` that lasts for one document. The endpoint validates a small fixed payload and limits delivery to 120 events per minute per instance. It forwards directly using the existing ingest secret. Delivery is best effort with no Firestore outbox writes or retries for these events.
+- **GA4** receives `article_read_time` with `article_read_time_ms` and `article_slug`. Register an event-scoped custom metric for `article_read_time_ms` with unit milliseconds and an event-scoped custom dimension for `article_slug` to use them in reports. The existing `page_view` and Google’s general engagement metrics remain independent. Cookieless signals are used for modeling and may be absent from reports when Google’s traffic thresholds are unmet.
+
+Opt-in RUM still sends `content.viewed` and `content.read_completed` for blog articles and one `content.search_query` per public search overlay opening. The completion marker requires at least ten seconds of visible article body time. Search events carry only a result-presence flag, and searches that can include invited posts are excluded. All reader business events use provider `harithsa-notes.reader` and describe browser activity.
+
+In Grail, sum each visit’s intervals before comparing articles as a whole.
+
+```dql
+fetch bizevents, from: now()-7d
+| filter event.provider == "harithsa-notes.reader"
+  and event.type == "content.read_time"
+  and deployment.environment.name == "live"
+| summarize { visit_ms = sum(content.read_time_ms) }, by: { content.slug, content.view_id }
+| summarize { visits = count(), avg_read_seconds = avg(visit_ms) / 1000 }, by: { content.slug }
+| sort visits desc
+```
+
+For release verification, observe a single cookieless page view, a foreground reading interval, tab hiding, and the resulting GA4 request and Grail record. Repeat after clicking Turn analytics off and confirm both browser sends stop. Validate an opted-in test visit in GA DebugView and confirm private and preview routes make neither send.
 
 ## Trusted CI reports
 

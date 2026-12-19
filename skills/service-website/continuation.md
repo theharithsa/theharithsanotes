@@ -1,3 +1,7 @@
+# Public article reading analytics / issue #157
+
+Base live application source reviewed at `2578b0f`. The browser measures foreground article-body visibility and reports deltas to the existing GA4 property and the web Function’s reader endpoint. The footer opt-out stops both; analytics cookies and full Dynatrace RUM remain optional. Verify the deploy and receipts in the [analytics runbook](../../docs/cms-observability.md#browser-analytics-and-article-reading-time). Register the GA4 custom report fields on the existing property when property administration is available.
+
 # Hosting storage cap and local archives / issue #90
 
 ## Native blog charts / issue #155
