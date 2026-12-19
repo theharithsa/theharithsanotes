@@ -1,5 +1,9 @@
 # Hosting storage cap and local archives / issue #90
 
+## Native blog charts / issue #155
+
+The blog reader enhances marked tables using its own JavaScript and CSS. The table remains the source of the values and stays readable with JavaScript disabled. The article editor preserves chart markers and the scale when surrounding text changes. Website checks cover the stored markup and valid numeric and date series.
+
 ## Coding Wrapped controls / issue #153
 
 Playback uses one compact row with a story count, previous, play or pause, next and More. More opens the story picker, sound, share, poster download and full screen. The linked PR carries the responsive, keyboard and production checks.

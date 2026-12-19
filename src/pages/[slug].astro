@@ -1,5 +1,6 @@
 ---
 import ArticleArt from "../components/ArticleArt.astro";
+import "../styles/post-charts.css";
 import Base from "../layouts/Base.astro";
 import { sanitizePostHtml } from "../lib/post-html";
 import NoteCard from "../components/NoteCard.astro";
@@ -139,3 +140,7 @@ const headings = [
     </section>
   )}
 </Base>
+<script>
+  import { enhancePostCharts } from "../scripts/post-charts";
+  enhancePostCharts(document);
+</script>

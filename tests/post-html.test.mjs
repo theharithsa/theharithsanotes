@@ -1,6 +1,55 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sanitizePostHtml } from "../src/lib/post-html.ts";
+import { readChartData, timeAxis } from "../src/lib/post-chart.ts";
+
+test("chart tables survive editor and reader sanitization with their figures and sources", () => {
+  const html =
+    '<figure class="post-chart-line" data-chart-max="30"><figcaption><strong>Adoption</strong> <a href="https://example.org/study">Source</a></figcaption><table><thead><tr><th scope="col">Period ending</th><th scope="col">Share</th></tr></thead><tbody><tr><th scope="row">2026-12-01</th><td>24.7%</td></tr></tbody></table></figure>';
+  assert.equal(sanitizePostHtml(sanitizePostHtml(html), true), html);
+});
+
+test("chart scales and dates use the tabulated values and reject incomplete or incompatible series", () => {
+  const rows = [
+    ["2026-11-01", "17.3%"],
+    ["2026-11-15", "24.7%"],
+  ];
+  const chart = readChartData(rows, "30");
+  assert.equal(chart.max, 30);
+  assert.equal(chart.points[1].display, "24.7%");
+  assert.equal(readChartData(rows, undefined).max, 100);
+  assert.equal(
+    timeAxis(chart.points)[1] - timeAxis(chart.points)[0],
+    14 * 86400000,
+  );
+  assert.equal(
+    readChartData(
+      [
+        ["Careers", "16"],
+        ["AI", "4"],
+      ],
+      "23",
+    ).max,
+    23,
+  );
+  for (const invalid of [
+    [
+      ["a", "50%"],
+      ["b", "2"],
+    ],
+    [["a", "102%"]],
+    [["a", ""]],
+    [["a", "12 and 13"]],
+  ]) {
+    assert.equal(readChartData(invalid, undefined), null);
+  }
+  assert.equal(readChartData(rows, "20"), null);
+  assert.equal(timeAxis([...chart.points].reverse()), null);
+  assert.equal(
+    timeAxis([{ label: "2026-02-30" }, { label: "2026-03-02" }]),
+    null,
+  );
+});
 
 test("reader image variants preserve the protected route and reject authored srcset", () => {
   const path = `/media/${"a".repeat(64)}`;

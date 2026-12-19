@@ -28,6 +28,20 @@ Use `books`, `projects`, `podcasts`, `entertainment`, `photos`, `gogs`, `pages` 
 
 To illustrate a project feature, add a `screenshots` array to its object in `features`. Each screenshot needs `image` (the uploaded `/media/{id}/master.webp` path), `imageAlt`, `caption`, and the master image's `width` and `height` in pixels. The page displays the screenshots beneath the feature description in array order, with links to the full-size images. The project supports up to 20 screenshots. Earlier revisions can still use the top-level `screenshots` array with a 1-based `afterParagraph` placement.
 
+## Charts in blog articles
+
+Use a figure with class `post-chart-bars` or `post-chart-line`. Its first table row contains two column headers and each subsequent row contains a label and a nonnegative number. Use a trailing percent sign consistently for proportions. The optional `data-chart-max` is the upper end of the scale. Percentages default to 100. A time series needs at least two increasing ISO dates in the first column. Readers can explore the reporting periods by touch, pointer or keyboard and open the source table. With JavaScript disabled the table is displayed directly.
+
+```html
+<figure class="post-chart-bars" data-chart-max="10">
+  <figcaption><strong>Reader feedback</strong><br />Ten replies to the author.</figcaption>
+  <table>
+    <thead><tr><th scope="col">Topic</th><th scope="col">Replies</th></tr></thead>
+    <tbody><tr><th scope="row">Learning</th><td>6</td></tr><tr><th scope="row">Tools</th><td>4</td></tr></tbody>
+  </table>
+</figure>
+```
+
 ## Operations and recovery
 
 The API shares the existing namespace, rules, media handling, revisions, publication transactions and outbox. Key creation/revocation commit their audit events atomically. Key usage produces bounded authentication/Firebase/HTTP telemetry; the secret and its digest are excluded from summaries. Existing trace/log/metric/BizEvent privacy and delivery limits remain in [CMS observability](cms-observability.md).
