@@ -10,6 +10,7 @@ import { AuthRestoration, type AuthPhase } from "../lib/auth-restoration";
 import { firebaseConfig } from "../lib/firebase-config";
 import type { Entry, EntryData, Section } from "../server/models";
 import type { Editor } from "@tiptap/core";
+import { chartClasses } from "../lib/post-chart";
 import { setEditingAvailability } from "../lib/editor-state";
 import { developerSettings } from "./developer-settings";
 import { mediaComposer } from "./media-composer";
@@ -1247,8 +1248,18 @@ async function createRichEditor(generation: number) {
     name: "journalFigure",
     group: "block",
     content: "block+",
+    addAttributes: () => ({
+      chartClass: {
+        default: null,
+        parseHTML: (element: HTMLElement) =>
+          chartClasses.find((name) => element.classList.contains(name)) ?? null,
+        renderHTML: (attrs) =>
+          attrs.chartClass ? { class: attrs.chartClass } : {},
+      },
+      "data-chart-max": { default: null },
+    }),
     parseHTML: () => [{ tag: "figure" }],
-    renderHTML: () => ["figure", 0],
+    renderHTML: ({ HTMLAttributes }) => ["figure", HTMLAttributes, 0],
   });
   const Caption = Node.create({
     name: "journalCaption",

@@ -1,0 +1,172 @@
+.post-body figure:is(.post-chart-bars, .post-chart-line) {
+  --chart-blue: #365c74;
+  --chart-track: #dce6e9;
+  color: var(--post-ink);
+  background: var(--paper);
+  border-block: 1px solid var(--post-rule);
+  padding: 1rem 0;
+  font: 400 1rem/1.4 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"]
+  .post-body
+  figure:is(.post-chart-bars, .post-chart-line) {
+  --chart-blue: #9dbfd0;
+  --chart-track: #323e44;
+}
+.post-body :is(.post-chart-bars, .post-chart-line) figcaption {
+  margin: 0 0 1rem;
+  color: var(--post-muted);
+  font: 400 0.94rem/1.45 var(--sans);
+}
+.post-body :is(.post-chart-bars, .post-chart-line) figcaption strong {
+  color: var(--post-ink);
+  font: 700 1.25rem/1.25 var(--post-font);
+}
+.article-bars {
+  margin: 0;
+}
+.article-bars > div {
+  position: relative;
+  padding-block-end: 0.8rem;
+}
+.article-bars dt {
+  padding-inline-end: 4.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.article-bars dd {
+  margin: -1.4em 0 0;
+  text-align: end;
+  font-weight: 700;
+}
+.article-bar-track,
+.article-bar-track > span {
+  display: block;
+  height: 0.54rem;
+  border-radius: 2px;
+}
+.article-bar-track {
+  margin-top: 0.27rem;
+  background: var(--chart-track);
+}
+.article-bar-track > span {
+  background: var(--chart-blue);
+}
+.post-body .article-chart-scale,
+.article-trend-ticks,
+.article-trend-dates {
+  color: var(--post-muted);
+  font: 400 0.85rem/1.3 var(--sans);
+}
+.post-body .article-chart-scale {
+  margin: 0;
+}
+.article-chart-data {
+  margin-top: 0.55rem;
+}
+.article-chart-data summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--post-ink);
+  font-weight: 600;
+}
+.article-chart-data summary:focus-visible,
+.article-trend-controls input:focus-visible {
+  outline: 2px solid var(--link-accent);
+  outline-offset: 3px;
+}
+.post-body .article-chart-data table {
+  margin-block: 0.7rem 0;
+}
+.article-trend {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 0.7rem;
+  padding: 0.55rem 0.4rem 0 0;
+}
+.article-trend-ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: end;
+  margin-block: -0.55em;
+}
+.article-trend-surface {
+  position: relative;
+  height: clamp(7rem, 22vw, 10rem);
+  border-block: 1px solid var(--post-rule);
+}
+.article-trend-surface::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--post-rule);
+}
+.article-trend-surface svg {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.article-trend-surface polyline {
+  fill: none;
+  stroke: var(--chart-blue);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.article-trend-surface line {
+  stroke: var(--post-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
+}
+.article-trend-dot {
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--link-accent);
+  outline: 2px solid var(--paper);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.article-trend-dates {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+}
+.article-trend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 0.8rem;
+  margin-block: 0.7rem;
+}
+.article-trend-value {
+  color: var(--post-ink);
+  font-weight: 650;
+}
+.article-trend-controls input {
+  flex: 1 1 7rem;
+  max-width: 13rem;
+  min-width: 0;
+  min-height: 1.75rem;
+  accent-color: var(--chart-blue);
+}
+@media (forced-colors: active) {
+  .article-bar-track {
+    outline: 1px solid CanvasText;
+  }
+  .article-bar-track > span,
+  .article-trend-dot {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .article-trend-surface polyline {
+    stroke: CanvasText;
+  }
+}

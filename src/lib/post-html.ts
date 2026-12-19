@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { chartClasses } from "./post-chart.ts";
 import { mediaHtml, postMedia, responsiveMedia } from "./post-media.ts";
 
 /** One bounded HTML contract for imports, CMS drafts, API writes and readers. */
@@ -28,7 +29,7 @@ export function sanitizePostHtml(value: string, responsive = false): string {
       img: ["src", "alt", "width", "height", "loading", "srcset", "sizes"],
       aside: ["class", "aria-label"],
       div: ["class"],
-      figure: ["class", "data-media-url"],
+      figure: ["class", "data-media-url", "data-chart-max"],
       iframe: [
         "src",
         "title",
@@ -47,12 +48,12 @@ export function sanitizePostHtml(value: string, responsive = false): string {
       ol: ["start", "reversed"],
       li: ["value"],
       td: ["colspan", "rowspan"],
-      th: ["colspan", "rowspan"],
+      th: ["colspan", "rowspan", { name: "scope", values: ["col", "row"] }],
     },
     allowedClasses: {
       aside: ["post-callout"],
       div: ["post-image-grid", "post-image-mosaic"],
-      figure: ["post-media", "post-media-audio"],
+      figure: ["post-media", "post-media-audio", ...chartClasses],
     },
     allowedSchemes: ["https", "http", "mailto"],
     exclusiveFilter: (frame) =>

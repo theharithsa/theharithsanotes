@@ -24,4 +24,6 @@ Presentation/browsing: books.ts exposes only the 50 confirmed read books; book-g
 
 Use the task's shared workflow skill; keep this file about the actual service. Continuation owns the current work/evidence/next action.
 
+Public blog figures can render bar charts and time series from a two-column HTML table. Keep the caption, source link and table in the submitted content. See the chart markup in [the content API guide](../../docs/content-api.md#charts-in-blog-articles).
+
 Releases use a locally built Docker Hub image pinned by digest. Follow the [project deployment cost policy](../project-deployment/SKILL.md) for build, retention and rollback rules.
