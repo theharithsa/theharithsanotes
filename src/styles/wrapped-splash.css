@@ -1,0 +1,287 @@
+.wrapped-splash {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: clamp(1rem, 3.5vw, 3rem) var(--wrap-gutter);
+  overflow: auto;
+  border: 0;
+  background: var(--wrap-ink);
+  color: var(--wrap-cream);
+  font: 700 1rem / 1.25 var(--wrap-display);
+}
+
+.wrapped-splash::backdrop {
+  background: transparent;
+}
+
+.wrapped-splash[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.wrapped-splash-bar,
+.wrapped-splash-body {
+  position: relative;
+  z-index: 1;
+  inline-size: min(100%, 90rem);
+  margin-inline: auto;
+}
+
+.wrapped-splash-bar,
+.wrapped-splash-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.wrapped-splash-bar {
+  justify-content: space-between;
+}
+
+.wrapped-splash-logo {
+  display: block;
+  inline-size: clamp(5.7rem, 15vw, 12.5rem);
+  block-size: auto;
+}
+
+.wrapped-splash-actions button {
+  min-block-size: 2.75rem;
+  border: 1px solid var(--wrap-pink);
+  padding: 0.4rem 0.75rem;
+  background: var(--wrap-ink);
+  color: var(--wrap-cream);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wrapped-splash-actions button:hover,
+.wrapped-splash-actions button:focus-visible {
+  background-color: var(--wrap-cream);
+  color: var(--wrap-ink);
+}
+
+.wrapped-splash-actions button:focus-visible {
+  outline: 3px solid var(--wrap-lime);
+  outline-offset: 3px;
+}
+
+.wrapped-splash-actions button:disabled {
+  border-color: var(--wrap-outline);
+  color: var(--wrap-outline);
+  cursor: progress;
+}
+
+.wrapped-splash-orbit,
+.wrapped-splash-ribbon {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wrapped-splash-orbit {
+  inset: 50% auto auto 61%;
+  inline-size: min(70rem, 118vw);
+  aspect-ratio: 1;
+  background: repeating-radial-gradient(
+    ellipse at center,
+    var(--wrap-pink) 0 1.25px,
+    transparent 1.5px 12px
+  );
+  opacity: 0.72;
+  transform: translate(-50%, -50%) rotate(-22deg) scaleY(0.62);
+  clip-path: ellipse(49% 49% at 50% 50%);
+}
+
+.wrapped-splash-ribbon {
+  inset: 0;
+  background: var(--wrap-violet);
+  clip-path: polygon(0 77%, 100% 12%, 100% 70%, 12% 100%, 0 100%);
+}
+
+.wrapped-splash-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.95fr);
+  align-items: center;
+  align-self: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  padding-block: 1.25rem;
+}
+
+.wrapped-splash-copy {
+  container-type: inline-size;
+  min-inline-size: 0;
+}
+
+.wrapped-splash-title {
+  --stretch: 1.4;
+  font-size: clamp(2.5rem, 17.3cqi, 8.3rem);
+  font-weight: 900;
+  letter-spacing: -0.049em;
+  line-height: 0.88;
+}
+
+.wrapped-splash-title span + span {
+  margin-block-start: 0.09em;
+  color: var(--wrap-lime);
+}
+
+.wrapped-splash-year {
+  display: inline-block;
+  margin-block-start: 0.68em;
+  padding: 0.13em 0.38em 0.18em;
+  background: var(--wrap-orange);
+  box-shadow: 0.14em 0.14em var(--wrap-cream);
+  color: var(--wrap-ink);
+  font-size: clamp(1.4rem, 6.5cqi, 3.25rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+  transform: rotate(-6deg) scaleX(1.15);
+  transform-origin: left center;
+}
+
+.wrapped-splash-poster {
+  position: relative;
+  min-inline-size: 0;
+  margin-inline: auto;
+  inline-size: min(96%, 34rem);
+  aspect-ratio: 1.6;
+  overflow: clip;
+  border: 3px solid var(--wrap-cream);
+  background: var(--wrap-violet);
+  box-shadow: 0.6rem 0.6rem var(--wrap-orange);
+  transform: rotate(7deg);
+}
+
+.wrapped-splash-poster img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  transform: translateY(-40.5%);
+}
+
+@media (max-width: 47rem) and (orientation: portrait) {
+  .wrapped-splash-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.9rem, 4vh, 2.5rem);
+    max-inline-size: min(100%, 33rem);
+  }
+
+  .wrapped-splash-poster {
+    inline-size: min(87%, 23rem);
+  }
+
+  .wrapped-splash-actions button {
+    font-size: 0.85rem;
+    padding-inline: 0.55rem;
+  }
+
+  .wrapped-splash-orbit {
+    inset: 61% auto auto 53%;
+  }
+}
+
+@media (max-height: 32rem) and (orientation: landscape) {
+  .wrapped-splash-body {
+    max-inline-size: 55rem;
+  }
+
+  .wrapped-splash-title {
+    font-size: clamp(2.05rem, 16cqi, 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wrapped-splash[open]:not([data-running])
+    :is(.wrapped-splash-title, .wrapped-splash-poster) {
+    opacity: 0;
+  }
+
+  .wrapped-splash[data-running] {
+    animation: wrapped-splash-wipe 2250ms linear both;
+  }
+
+  .wrapped-splash[data-running] .wrapped-splash-title span {
+    animation: wrapped-splash-type 470ms cubic-bezier(0.22, 0.72, 0.22, 1) 70ms
+      both;
+  }
+
+  .wrapped-splash[data-running] .wrapped-splash-title span + span {
+    animation-delay: 450ms;
+  }
+
+  .wrapped-splash[data-running] .wrapped-splash-orbit {
+    animation: wrapped-splash-disc 1050ms cubic-bezier(0.24, 0.73, 0.23, 1) both;
+  }
+
+  .wrapped-splash[data-running] .wrapped-splash-poster {
+    animation: wrapped-splash-print 610ms cubic-bezier(0.19, 0.84, 0.25, 1)
+      460ms both;
+  }
+
+  .wrapped-splash[data-running] .wrapped-splash-year {
+    animation: wrapped-splash-print 460ms cubic-bezier(0.19, 0.84, 0.25, 1)
+      870ms both;
+  }
+}
+
+@keyframes wrapped-splash-type {
+  from {
+    clip-path: inset(100% -4% -20%);
+    translate: 0 36%;
+  }
+  to {
+    clip-path: inset(-20% -4%);
+    translate: 0 0;
+  }
+}
+
+@keyframes wrapped-splash-disc {
+  from {
+    opacity: 0.18;
+    rotate: -27deg;
+    scale: 0.55;
+  }
+  to {
+    opacity: 0.72;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes wrapped-splash-print {
+  from {
+    opacity: 0;
+    scale: 0.73;
+    rotate: -16deg;
+    translate: 8% 20%;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+}
+
+@keyframes wrapped-splash-wipe {
+  0%,
+  69% {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  81% {
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 0 100%);
+  }
+  100% {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+  }
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.2
+
+- Add a full-screen opening to Coding Wrapped and widen the display typography across the recap.
+
 ## 1.24.1
 
 - Start the Wrapped opening in time with the soundtrack and include aggregate Windows Codex activity.

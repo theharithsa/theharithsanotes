@@ -26,7 +26,8 @@ body:has(.wrapped) {
   --wrap-display: "Figtree Variable", "Source Sans 3 Variable", sans-serif;
   --wrap-mono: "JetBrains Mono Variable", monospace;
   --wrap-gutter: clamp(1.15rem, 4.7vw, 5rem);
-  --wrap-title: clamp(3rem, 1.55rem + 6vw, 7.5rem);
+  --wrap-title: clamp(2.5rem, 17.5cqi, 7.75rem);
+  --wrap-wide: 1.36;
 }
 
 .wrapped {
@@ -155,23 +156,27 @@ body:has(.wrapped) {
   position: relative;
   z-index: 1;
   min-inline-size: 0;
+  container-type: inline-size;
 }
 .wrapped-lockup {
   font-size: var(--wrap-title);
-  letter-spacing: -0.064em;
-  line-height: 0.94;
+  letter-spacing: -0.044em;
+  line-height: 0.95;
 }
-.wrapped-lockup span {
+.wrapped-lockup span,
+.wrapped-scene-title span,
+.wrapped-splash-title span {
   display: block;
+  inline-size: calc(100% / var(--stretch));
+  transform: scaleX(var(--stretch));
   transform-origin: left center;
 }
-.wrapped-lockup span:first-child {
-  transform: scaleY(1.17);
+.wrapped-lockup {
+  --stretch: var(--wrap-wide);
 }
 .wrapped-lockup span:nth-child(2) {
   color: var(--scene-accent);
-  transform: scaleY(1.26);
-  margin-block: 0.085em 0.11em;
+  margin-block: 0.035em 0.13em;
 }
 .wrapped-lockup .wrapped-lockup-year {
   font-size: 0.48em;
@@ -316,21 +321,16 @@ body:has(.wrapped) {
 .wrapped-scene-title {
   min-width: 0;
   overflow-wrap: break-word;
-  font-size: clamp(2.5rem, 1.6rem + 5vw, 6.25rem);
-  letter-spacing: -0.072em;
+  --stretch: 1.25;
+  font-size: clamp(2.15rem, 14.2cqi, 6.25rem);
+  letter-spacing: -0.043em;
   line-height: 1.01;
 }
-.wrapped-scene-title span {
-  display: block;
-}
-.wrapped-scene-title span:first-child {
-  transform: scaleY(1.17);
-  transform-origin: left center;
-}
 .wrapped-scene-title span + span {
+  --stretch: 1.14;
   color: var(--scene-accent);
-  font-size: 0.66em;
-  letter-spacing: -0.06em;
+  font-size: 0.68em;
+  letter-spacing: -0.04em;
   margin-block-start: 0.15em;
   text-wrap: balance;
 }
@@ -782,9 +782,6 @@ body:has(.wrapped) {
   .wrapped-art-print,
   .wrapped-opening .wrapped-art-print {
     inline-size: min(88%, 23rem);
-  }
-  .wrapped-lockup {
-    font-size: clamp(2.85rem, 1.15rem + 10vw, 5.5rem);
   }
   .wrapped-date {
     margin-block-start: 0.75rem !important;

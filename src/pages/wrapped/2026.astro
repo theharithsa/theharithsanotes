@@ -2,6 +2,7 @@
 import "@fontsource-variable/figtree";
 import Base from "../../layouts/Base.astro";
 import WrappedInsights from "../../components/wrapped/Insights.astro";
+import WrappedSplash from "../../components/wrapped/Splash.astro";
 import {
   formatCount,
   storyId,
@@ -14,6 +15,7 @@ import {
   wrappedWindowsCodex,
 } from "../../lib/coding-wrapped";
 import "../../styles/wrapped.css";
+import "../../styles/wrapped-splash.css";
 
 const windowsAside =
   "On my Windows PC, Codex finished " +
@@ -53,6 +55,7 @@ const palettes = [
   imageAlt="Coding Wrapped 2026 in cream and lime type beside Vishruth’s illustrated cursor"
 >
   <div class="wrapped">
+    <WrappedSplash />
     <section
       id="wrapped-player"
       data-wrapped-player
