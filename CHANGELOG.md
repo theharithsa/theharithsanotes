@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.0
+
+- Add the 2026 Coding Wrapped story player, contribution explorer, and homepage banner.
+
 ## 1.23.0
 
 - Stage an image-free Firebase Hosting release with public artwork in Firebase Storage and local-only brand and recovery archives.

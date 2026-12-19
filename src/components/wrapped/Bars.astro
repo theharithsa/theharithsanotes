@@ -1,0 +1,28 @@
+---
+import { formatCount } from "../../lib/coding-wrapped";
+
+interface Props {
+  title: string;
+  values: { label: string; count: number; highlight?: boolean }[];
+}
+const { title, values } = Astro.props;
+const max = Math.max(1, ...values.map((value) => value.count));
+---
+
+<figure>
+  <figcaption class="wrapped-chart-title">{title}</figcaption>
+  <ul class="wrapped-bars">
+    {values.map(({ label, count, highlight }) => (
+      <li data-highlight={highlight ? "" : undefined}>
+        <span>{label}</span>
+        <span class="wrapped-bar-track" aria-hidden="true">
+          <span
+            class="wrapped-bar-fill"
+            style={"--ratio:" + (count / max) * 100 + "%"}
+          ></span>
+        </span>
+        <strong>{formatCount(count)}</strong>
+      </li>
+    ))}
+  </ul>
+</figure>

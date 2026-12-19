@@ -1,0 +1,96 @@
+---
+import "@fontsource-variable/figtree";
+import {
+  formatCount,
+  wrappedPath,
+  wrappedRepositories,
+  wrappedStats,
+} from "../lib/coding-wrapped";
+---
+
+<section class="wrapped-banner" aria-labelledby="wrapped-banner-title">
+  <div class="wrapped-banner-inner">
+    <div>
+      <h2 id="wrapped-banner-title">
+        Coding Wrapped <span>2026</span>
+      </h2>
+      <p>
+        {formatCount(wrappedStats.total)} contributions,{" "}
+        {wrappedRepositories.length} repositories, and one overworked Cmd + Tab.
+      </p>
+    </div>
+    <a href={wrappedPath}>Play my Wrapped</a>
+  </div>
+</section>
+
+<style>
+  .wrapped-banner {
+    --banner-ink: #131126;
+    --banner-lime: #ceff34;
+    --banner-violet: #4729ed;
+    --banner-cream: #fff8e3;
+    --banner-focus: #fd87d1;
+    --banner-pattern: #583dee;
+    --banner-font: "Figtree Variable", sans-serif;
+    color: var(--banner-cream);
+    background: repeating-linear-gradient(
+      116deg,
+      var(--banner-violet) 0 1rem,
+      var(--banner-pattern) 1rem 1.07rem,
+      var(--banner-violet) 1.07rem 2.4rem
+    );
+    padding: 1.15rem clamp(1rem, 5vw, 4.75rem);
+    font-family: var(--banner-font);
+  }
+
+  .wrapped-banner-inner {
+    max-inline-size: 87rem;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+  }
+
+  .wrapped-banner h2 {
+    margin: 0;
+    color: inherit;
+    font-family: var(--banner-font);
+    font-weight: 900;
+    font-size: clamp(1.55rem, 1.24rem + 1.25vw, 2.65rem);
+    letter-spacing: -0.055em;
+    line-height: 1;
+    transform: scaleY(1.11);
+    transform-origin: bottom left;
+  }
+
+  .wrapped-banner h2 span {
+    color: var(--banner-lime);
+  }
+  .wrapped-banner p {
+    margin: 0.5rem 0 0;
+    line-height: 1.35;
+  }
+
+  .wrapped-banner a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.64rem 1rem;
+    background: var(--banner-lime);
+    border: 2px solid var(--banner-ink);
+    box-shadow: 3px 3px var(--banner-ink);
+    color: var(--banner-ink);
+    font: 850 1rem / 1.2 var(--banner-font);
+    text-decoration: none;
+  }
+
+  .wrapped-banner a:hover {
+    background: var(--banner-cream);
+  }
+  .wrapped-banner a:focus-visible {
+    outline: 3px solid var(--banner-focus);
+    outline-offset: 4px;
+  }
+</style>

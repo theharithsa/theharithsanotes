@@ -4,6 +4,7 @@ import ProjectArt from "../components/ProjectArt.astro";
 import { getProjects, getArticles, getJournalPage } from "../lib/journal";
 import Base from "../layouts/Base.astro";
 import NoteCard from "../components/NoteCard.astro";
+import WrappedBanner from "../components/WrappedBanner.astro";
 import { responsiveMedia } from "../lib/post-media";
 const [projects, articles, homePage, meetPage] = await Promise.all([
   getProjects(),
@@ -25,6 +26,7 @@ const selection = articles
 ---
 
 <Base>
+  <WrappedBanner />
   <section class="home-hero">
     <img
       {...responsiveMedia(

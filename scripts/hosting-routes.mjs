@@ -54,6 +54,7 @@ export const hostingRewritePattern = [
   exceptExactSlugs(["wp", ...paths.probeSlugs]),
   "|(?:[a-vx-z0-9][a-z0-9]*|w(?:[a-oq-z0-9][a-z0-9]*)?|wp[a-z0-9]+)(?:-[a-z0-9]+)+",
   "|(?:books|projects|entertainment|gogs)/[a-z0-9-]+",
+  "|wrapped/2026",
   "|podcasts/(?:created|listening)(?:/[a-z0-9-]+)?",
   "|people-and-journal/(?:journal|people)(?:/[a-z0-9-]+)?",
   "|admin/(?:api|invitations)",

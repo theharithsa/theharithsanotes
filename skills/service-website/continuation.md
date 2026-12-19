@@ -1,5 +1,11 @@
 # Hosting storage cap and local archives / issue #90
 
+## Coding Wrapped 2026 / issue #147
+
+The public homepage banner opens the Astro route at /wrapped/2026. The bundled snapshot reconciles the supplied GitHub overview, repository export and daily calendar. The site keeps restricted contributions aggregate and publishes the December desktop sample as counts. The 20 story images and soundtrack come from the supplied recap. Story controls and the data explorer run locally in the browser. The full reading view works without JavaScript.
+
+The Firebase release stages the poster PNGs, social WebP and MP3 as public artwork. Set an attachment disposition with a readable filename on the 20 story PNGs when uploading them so the image download works across the Hosting redirect. The WebP and audio use their normal content types. Retain the usual Hosting pin and previous version for rollback. The linked PR carries check and release evidence.
+
 The owner capped total Hosting storage at 1 GB and asked for archive files to stay in the local `archives/` directory. The live channel keeps the current release. Retire preview channels and obsolete Hosting versions after checking the live version ID and a local rollback bundle. Provider storage usage can lag the deletion. `archives/` is excluded from Git, container builds and Hosting deployment. The legacy dynamic site still depends on Cloud Run and site artwork. Keep the live release available during the Firebase-only migration and review its replacement before changing runtime or artwork routing.
 
 # Hosting download optimization / 1.22.2 / issue #88

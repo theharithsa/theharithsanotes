@@ -1,0 +1,355 @@
+---
+import Bars from "./Bars.astro";
+import {
+  formatCount,
+  wrappedGitHub,
+  wrappedHistory,
+  wrappedPeriod,
+  wrappedRepositories,
+  wrappedStats,
+} from "../../lib/coding-wrapped";
+
+const stats = wrappedStats;
+const streak = stats.longest;
+const peak = stats.topDays[0];
+const owners = [
+  ...new Set(wrappedRepositories.map((repo) => repo.name.split("/")[0])),
+].sort();
+const topDates = new Set(stats.topDays.map((day) => day.iso));
+const calendar = stats.months.map(({ label }, index) => ({
+  label,
+  days: stats.days.filter((day) => day.month === index),
+}));
+
+function intensity(count: number): number {
+  if (count === 0) return 0;
+  if (count < 10) return 1;
+  if (count < 30) return 2;
+  if (count < 65) return 3;
+  return 4;
+}
+
+const projects = [
+  [
+    "SalesDrone",
+    "theharithsa/SalesDrone",
+    "Sales leads, a mobile app and an MCP server.",
+  ],
+  ["Aroha Retreat", "ArohaRetreat/website", "The website for Hrudhi Farms."],
+  [
+    "FinBuddy",
+    "theharithsa/finbuddy",
+    "A web and mobile app for keeping track of money.",
+  ],
+  [
+    "The Harithsa Notes",
+    "theharithsa/theharithsanotes",
+    "My website and the tools I use to publish it.",
+  ],
+  [
+    "App Launchpad",
+    "theharithsa/app-launchpad-template",
+    "A template for taking an application from idea to release.",
+  ],
+  [
+    "Inspired Learning",
+    "theharithsa/inspiredlearning",
+    "Workshop quizzes, learning credits and certificates in one place.",
+  ],
+  [
+    "Project Atlas",
+    "theharithsa/project-atlas",
+    "My dashboard for following work across projects.",
+  ],
+  [
+    "ChaiCart",
+    "theharithsa/chaicart-cloud-workshop",
+    "A hands-on cloud workshop and demo app.",
+  ],
+  [
+    "Dynatrace",
+    "theharithsa/DT-Sharable-Flows",
+    "Shared resources for day-to-day observability work.",
+  ],
+];
+---
+
+<section
+  class="wrapped-receipts wrapped-width"
+  id="numbers"
+  data-wrapped-insights
+  aria-labelledby="wrapped-receipts-title"
+>
+  <h2 id="wrapped-receipts-title">Okay, show me the receipts.</h2>
+  <p>
+    <strong>{formatCount(stats.total)} contributions</strong> across{" "}
+    {stats.activeDays} active days. GitHub snapshot for {wrappedPeriod}.
+  </p>
+
+  <section class="wrapped-section" aria-labelledby="wrapped-calendar-title">
+    <div class="wrapped-subhead">
+      <div>
+        <h3 id="wrapped-calendar-title">A year on GitHub</h3>
+        <p>Pick a day to see its count. Weeks start on Monday.</p>
+      </div>
+      <label class="wrapped-field" data-calendar-controls hidden>
+        Month
+        <select data-calendar-filter>
+          <option value="all">All months</option>
+          {calendar.map((month, index) => (
+            <option value={index}>{month.label}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+
+    <div
+      class="wrapped-months"
+      data-calendar
+      aria-label="Daily contributions by month"
+    >
+      {calendar.map((month, index) => (
+        <section
+          class="wrapped-month"
+          data-month={index}
+          aria-label={month.label}
+        >
+          <h4>
+            {month.label}
+            {index === 11 ? " 1–19" : ""}
+          </h4>
+          <div class="wrapped-day-grid">
+            {month.days.map((day, dateIndex) => (
+              <button
+                type="button"
+                class="wrapped-day"
+                data-day
+                data-level={intensity(day.count)}
+                data-count={day.count}
+                data-date={day.label}
+                data-streak={
+                  day.iso >= streak.start && day.iso <= streak.end
+                    ? ""
+                    : undefined
+                }
+                data-top={topDates.has(day.iso) ? "" : undefined}
+                aria-label={day.label + ", " + day.count + " contributions"}
+                title={day.label + ", " + day.count}
+                style={
+                  dateIndex === 0
+                    ? "grid-column-start:" + (day.weekday + 1)
+                    : undefined
+                }
+              ></button>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    <div class="wrapped-calendar-meta">
+      <output data-calendar-output>
+        {peak.label}, {peak.count} contributions
+      </output>
+      <small>
+        Dark underlines mark the streak. Orange outlines mark the top days,
+        including ties.
+      </small>
+    </div>
+
+    <dl class="wrapped-highlight-strip">
+      <div>
+        <dt>Most in a day</dt>
+        <dd>{peak.count}</dd>
+        <small>{peak.label}</small>
+      </div>
+      <div>
+        <dt>Longest streak</dt>
+        <dd>{streak.length} days</dd>
+        <small>{formatCount(streak.count)} contributions</small>
+      </div>
+      <div>
+        <dt>Weekend contributions</dt>
+        <dd>{stats.weekendsTotal}</dd>
+        <small>
+          {((stats.weekendsTotal / stats.total) * 100).toFixed(1)}% of the
+          snapshot
+        </small>
+      </div>
+    </dl>
+  </section>
+
+  <section
+    class="wrapped-section wrapped-charts"
+    aria-label="Contribution breakdown"
+  >
+    <Bars
+      title="November did the group project"
+      values={stats.months.map((month, index) => ({
+        ...month,
+        label: index === 11 ? "Dec 1–19" : month.label,
+        highlight: index === 10,
+      }))}
+    />
+    <div class="wrapped-chart-secondary">
+      <Bars
+        title="Friday and Saturday were close"
+        values={stats.weekdays.map((day, index) => ({
+          ...day,
+          highlight: index === 4 || index === 5,
+        }))}
+      />
+      <Bars title="What counted on GitHub" values={stats.categories} />
+    </div>
+  </section>
+
+  <section class="wrapped-section" aria-labelledby="wrapped-repos-title">
+    <div class="wrapped-subhead">
+      <div>
+        <h3 id="wrapped-repos-title">The repository collection</h3>
+        <p>
+          {wrappedRepositories.length} identified repositories. Contributions
+          GitHub counted as restricted stay in the overall total.
+        </p>
+      </div>
+      <button data-csv hidden type="button" class="wrapped-button">
+        Download CSV
+      </button>
+    </div>
+    <div class="wrapped-filters" data-repo-controls hidden>
+      <label class="wrapped-field">
+        Search repositories
+        <input
+          data-repo-search
+          type="search"
+          placeholder="Search by name or owner"
+        />
+      </label>
+      <label class="wrapped-field">
+        Sort by
+        <select data-repo-sort>
+          <option value="total">Total contributions</option>
+          <option value="commits">Commits</option>
+          <option value="issues">Issues opened</option>
+          <option value="pulls">Pull requests</option>
+          <option value="reviews">PR reviews</option>
+        </select>
+      </label>
+      <label class="wrapped-field">
+        Owner
+        <select data-repo-owner>
+          <option value="">All owners</option>
+          {owners.map((owner) => (
+            <option>{owner}</option>
+          ))}
+        </select>
+      </label>
+      <label class="wrapped-field">
+        Repositories
+        <select data-repo-filter>
+          <option value="">All repositories</option>
+          <option value="created">Created in 2026</option>
+          <option value="external">External contributions</option>
+        </select>
+      </label>
+    </div>
+    <div
+      class="wrapped-table-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Repository contribution table"
+    >
+      <table class="wrapped-table">
+        <thead>
+          <tr>
+            <th scope="col">Repository</th>
+            <th scope="col">Commits</th>
+            <th scope="col">Issues</th>
+            <th scope="col">PRs</th>
+            <th scope="col">Reviews</th>
+            <th scope="col">Created</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody data-repo-rows>
+          {wrappedRepositories.map((repo) => (
+            <tr
+              data-repo={repo.name}
+              data-owner={repo.name.split("/")[0]}
+              data-commits={repo.commits}
+              data-issues={repo.issues}
+              data-pulls={repo.pullRequests}
+              data-reviews={repo.reviews}
+              data-created={repo.created}
+              data-total={repo.total}
+            >
+              <th scope="row">
+                <a
+                  class="wrapped-repository"
+                  href={"https://github.com/" + repo.name}
+                >
+                  {repo.name}
+                </a>
+              </th>
+              <td>{repo.commits}</td>
+              <td>{repo.issues}</td>
+              <td>{repo.pullRequests}</td>
+              <td>{repo.reviews}</td>
+              <td>{repo.created}</td>
+              <td>
+                <strong>{repo.total}</strong>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="wrapped-repo-listing" data-repo-status role="status">
+      {wrappedRepositories.length} repositories shown
+    </p>
+  </section>
+
+  <section class="wrapped-section" aria-labelledby="wrapped-projects-title">
+    <h3 id="wrapped-projects-title">The projects I came back to</h3>
+    <ul class="wrapped-projects">
+      {projects.map(([name, repo, description]) => (
+        <li>
+          <strong>
+            <a href={"https://github.com/" + repo}>{name}</a>
+          </strong>
+          <small>{description}</small>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrapped-section wrapped-charts" aria-label="Desktop habits">
+    <div>
+      <p class="wrapped-chart-title">Shortcuts on repeat</p>
+      <ul class="wrapped-shortcuts">
+        {Object.entries(wrappedHistory.shortcuts).map(([key, count]) => (
+          <li>
+            <kbd>Cmd + {key}</kbd>
+            <strong>{count}</strong>
+          </li>
+        ))}
+      </ul>
+      <p>
+        I switched apps 23 times, compared with 15 copies and pastes combined.
+        Somewhere between those releases, I also asked for a new profile photo.
+      </p>
+    </div>
+    <Bars
+      title="Window changes by app"
+      values={Object.entries(wrappedHistory.windowChanges).map(
+        ([label, count]) => ({ label, count }),
+      )}
+    />
+  </section>
+
+  <p class="wrapped-method">
+    The figures come from my{" "}
+    <a href={wrappedGitHub}>GitHub contribution snapshot</a>. Desktop counts
+    cover a partial December 17–19 sample through 9:38 a.m. IST on the 19th.
+    Window changes count events for the apps shown.
+  </p>
+</section>

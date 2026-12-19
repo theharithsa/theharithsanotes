@@ -1,0 +1,680 @@
+{
+  "period": [
+    "2026-01-01",
+    "2026-12-19"
+  ],
+  "github": "https://github.com/theharithsa?tab=overview&from=2026-01-01&to=2026-12-19",
+  "restricted": 179,
+  "daily": {
+    "2026-01-05": 4,
+    "2026-01-08": 2,
+    "2026-01-11": 1,
+    "2026-03-20": 1,
+    "2026-04-01": 5,
+    "2026-04-03": 3,
+    "2026-04-05": 2,
+    "2026-04-06": 2,
+    "2026-04-13": 1,
+    "2026-04-17": 1,
+    "2026-04-20": 2,
+    "2026-05-09": 2,
+    "2026-05-17": 3,
+    "2026-05-18": 1,
+    "2026-05-26": 1,
+    "2026-05-29": 1,
+    "2026-06-22": 1,
+    "2026-07-27": 12,
+    "2026-07-29": 3,
+    "2026-07-31": 2,
+    "2026-08-04": 1,
+    "2026-09-30": 4,
+    "2026-10-02": 5,
+    "2026-10-03": 5,
+    "2026-10-04": 8,
+    "2026-10-05": 31,
+    "2026-10-06": 14,
+    "2026-10-07": 21,
+    "2026-10-08": 1,
+    "2026-10-11": 2,
+    "2026-10-12": 2,
+    "2026-10-20": 4,
+    "2026-10-21": 1,
+    "2026-10-25": 17,
+    "2026-10-26": 32,
+    "2026-10-27": 128,
+    "2026-10-28": 8,
+    "2026-10-29": 71,
+    "2026-10-30": 27,
+    "2026-10-31": 73,
+    "2026-11-01": 34,
+    "2026-11-02": 104,
+    "2026-11-03": 33,
+    "2026-11-04": 48,
+    "2026-11-05": 94,
+    "2026-11-06": 159,
+    "2026-11-07": 33,
+    "2026-11-08": 32,
+    "2026-11-09": 23,
+    "2026-11-10": 28,
+    "2026-11-11": 12,
+    "2026-11-12": 88,
+    "2026-11-13": 58,
+    "2026-11-14": 48,
+    "2026-11-15": 28,
+    "2026-11-16": 38,
+    "2026-11-17": 63,
+    "2026-11-18": 83,
+    "2026-11-19": 3,
+    "2026-11-20": 56,
+    "2026-11-21": 9,
+    "2026-11-22": 33,
+    "2026-11-23": 12,
+    "2026-11-24": 77,
+    "2026-11-25": 25,
+    "2026-11-26": 47,
+    "2026-11-27": 26,
+    "2026-11-28": 16,
+    "2026-11-29": 24,
+    "2026-11-30": 17,
+    "2026-12-01": 28,
+    "2026-12-02": 28,
+    "2026-12-03": 14,
+    "2026-12-04": 2,
+    "2026-12-05": 15,
+    "2026-12-06": 4,
+    "2026-12-07": 14,
+    "2026-12-10": 6,
+    "2026-12-11": 35,
+    "2026-12-12": 88,
+    "2026-12-13": 69,
+    "2026-12-14": 4,
+    "2026-12-15": 6,
+    "2026-12-16": 7,
+    "2026-12-17": 17,
+    "2026-12-18": 15,
+    "2026-12-19": 86
+  },
+  "repositories": [
+    {
+      "name": "theharithsa/SalesDrone",
+      "commits": 193,
+      "issues": 196,
+      "pullRequests": 119,
+      "reviews": 7,
+      "created": 1,
+      "total": 516
+    },
+    {
+      "name": "ArohaRetreat/website",
+      "commits": 96,
+      "issues": 82,
+      "pullRequests": 148,
+      "reviews": 0,
+      "created": 0,
+      "total": 326
+    },
+    {
+      "name": "theharithsa/finbuddy",
+      "commits": 169,
+      "issues": 45,
+      "pullRequests": 76,
+      "reviews": 0,
+      "created": 0,
+      "total": 290
+    },
+    {
+      "name": "theharithsa/theharithsanotes",
+      "commits": 93,
+      "issues": 70,
+      "pullRequests": 64,
+      "reviews": 0,
+      "created": 1,
+      "total": 228
+    },
+    {
+      "name": "theharithsa/app-launchpad-template",
+      "commits": 46,
+      "issues": 81,
+      "pullRequests": 24,
+      "reviews": 0,
+      "created": 1,
+      "total": 152
+    },
+    {
+      "name": "theharithsa/inspiredlearning",
+      "commits": 33,
+      "issues": 47,
+      "pullRequests": 22,
+      "reviews": 5,
+      "created": 1,
+      "total": 108
+    },
+    {
+      "name": "theharithsa/project-atlas",
+      "commits": 56,
+      "issues": 17,
+      "pullRequests": 15,
+      "reviews": 0,
+      "created": 1,
+      "total": 89
+    },
+    {
+      "name": "theharithsa/SalesDrone-Mobile-Android",
+      "commits": 30,
+      "issues": 8,
+      "pullRequests": 17,
+      "reviews": 0,
+      "created": 1,
+      "total": 56
+    },
+    {
+      "name": "ArohaRetreat/natura",
+      "commits": 22,
+      "issues": 12,
+      "pullRequests": 11,
+      "reviews": 0,
+      "created": 0,
+      "total": 45
+    },
+    {
+      "name": "theharithsa/chaicart-cloud-workshop",
+      "commits": 36,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 37
+    },
+    {
+      "name": "theharithsa/SalesDrone-Mobile-iOS",
+      "commits": 6,
+      "issues": 15,
+      "pullRequests": 15,
+      "reviews": 0,
+      "created": 1,
+      "total": 37
+    },
+    {
+      "name": "theharithsa/chaicart-live",
+      "commits": 30,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 31
+    },
+    {
+      "name": "theharithsa/salesdrone-mcp",
+      "commits": 18,
+      "issues": 6,
+      "pullRequests": 6,
+      "reviews": 0,
+      "created": 1,
+      "total": 31
+    },
+    {
+      "name": "ArohaRetreat/developer",
+      "commits": 15,
+      "issues": 3,
+      "pullRequests": 10,
+      "reviews": 0,
+      "created": 0,
+      "total": 28
+    },
+    {
+      "name": "ArohaRetreat/android",
+      "commits": 5,
+      "issues": 17,
+      "pullRequests": 5,
+      "reviews": 0,
+      "created": 0,
+      "total": 27
+    },
+    {
+      "name": "theharithsa/DT-Sharable-Flows",
+      "commits": 20,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 0,
+      "total": 20
+    },
+    {
+      "name": "theharithsa/FinBuddy-Mobile-Android",
+      "commits": 3,
+      "issues": 14,
+      "pullRequests": 2,
+      "reviews": 0,
+      "created": 1,
+      "total": 20
+    },
+    {
+      "name": "ArohaRetreat/mcp",
+      "commits": 7,
+      "issues": 4,
+      "pullRequests": 5,
+      "reviews": 0,
+      "created": 0,
+      "total": 16
+    },
+    {
+      "name": "theharithsa/dt-mac-agent",
+      "commits": 14,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 15
+    },
+    {
+      "name": "theharithsa/FinBuddy-Mobile-iOS",
+      "commits": 2,
+      "issues": 6,
+      "pullRequests": 1,
+      "reviews": 0,
+      "created": 1,
+      "total": 10
+    },
+    {
+      "name": "theharithsa/theharithsa",
+      "commits": 5,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 0,
+      "total": 5
+    },
+    {
+      "name": "agardnerIT/awesome-opamp",
+      "commits": 2,
+      "issues": 1,
+      "pullRequests": 1,
+      "reviews": 0,
+      "created": 0,
+      "total": 4
+    },
+    {
+      "name": "theharithsa/finvision-ai",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 3,
+      "reviews": 0,
+      "created": 1,
+      "total": 4
+    },
+    {
+      "name": "theharithsa/github_copilot_otel",
+      "commits": 1,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 2
+    },
+    {
+      "name": "kubernetes-sigs/contributor-playground",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 2,
+      "reviews": 0,
+      "created": 0,
+      "total": 2
+    },
+    {
+      "name": "theharithsa/claude-code-action",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 1,
+      "reviews": 0,
+      "created": 1,
+      "total": 2
+    },
+    {
+      "name": "spmsuhas/finvision-ai",
+      "commits": 0,
+      "issues": 1,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 0,
+      "total": 1
+    },
+    {
+      "name": "mithunglares/Service_Topology",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 1,
+      "reviews": 0,
+      "created": 0,
+      "total": 1
+    },
+    {
+      "name": "collabnix/devopschatrooms",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 1,
+      "reviews": 0,
+      "created": 0,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/dynatrace-mcp",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/awesome-opamp",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/manahsmriti",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/Pulse-Assessment-App",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/codespaces-framework",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/easytrade",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/CustomerSuccess",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/Local-LLM-Application-with-OpenLLMetry",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/budget-buddy-mcp",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/Service_Topology",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    },
+    {
+      "name": "theharithsa/contributor-playground",
+      "commits": 0,
+      "issues": 0,
+      "pullRequests": 0,
+      "reviews": 0,
+      "created": 1,
+      "total": 1
+    }
+  ],
+  "stories": [
+    {
+      "number": 1,
+      "label": "2026",
+      "headline": [
+        "Coding",
+        "Wrapped"
+      ],
+      "copy": "I opened my laptop to fix one small thing.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 2,
+      "label": "The headliner",
+      "headline": [
+        "2,294",
+        "contributions"
+      ],
+      "copy": "87 active days on GitHub. That’s 26.4 per active day.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 3,
+      "label": "Top three of 23 repos",
+      "headline": [
+        "902",
+        "commits"
+      ],
+      "copy": "SalesDrone / 193 finbuddy / 169 ArohaRetreat/website / 96",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 4,
+      "label": "Repo collector",
+      "headline": [
+        "40+",
+        "repos"
+      ],
+      "copy": "I created 27 of them. Every idea got its own address.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 5,
+      "label": "“quick look?”",
+      "headline": [
+        "549",
+        "pull requests"
+      ],
+      "copy": "I also opened 625 issues. Apparently I have feedback.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 6,
+      "label": "My top pr destinations",
+      "headline": [
+        "148",
+        "pull requests"
+      ],
+      "copy": "ArohaRetreat/website took first. SalesDrone followed with 119.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 7,
+      "label": "Contributions by month",
+      "headline": [
+        "1,351",
+        "in November"
+      ],
+      "copy": "That’s 59% of my year so far. November did the group project.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 8,
+      "label": "GitHub contributions",
+      "headline": [
+        "159",
+        "in one day"
+      ],
+      "copy": "Friday, November 6. My biggest day beat January through September combined.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 9,
+      "label": "The streak",
+      "headline": [
+        "44 days",
+        "straight"
+      ],
+      "copy": "Oct 25 – Dec 7. No days off GitHub. 1,812 contributions in one streak.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 10,
+      "label": "GitHub contributions",
+      "headline": [
+        "632",
+        "on weekends"
+      ],
+      "copy": "Saturday got 375. Sunday got 257. My laptop and I had plans.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 11,
+      "label": "Shortcuts on repeat",
+      "headline": [
+        "23",
+        "Cmd + Tab"
+      ],
+      "copy": "I switched apps more often than I copied and pasted combined.",
+      "scope": "Dec 17–19 sample"
+    },
+    {
+      "number": 12,
+      "label": "The remix",
+      "headline": [
+        "10 pastes",
+        "5 copies"
+      ],
+      "copy": "My clipboard believes in reuse. Cmd + T also made 4 cameos.",
+      "scope": "Dec 17–19 sample"
+    },
+    {
+      "number": 13,
+      "label": "Window changes",
+      "headline": [
+        "72",
+        "Safari events"
+      ],
+      "copy": "Finder came second with 39. I call it research.",
+      "scope": "Dec 17–19 sample"
+    },
+    {
+      "number": 14,
+      "label": "Side quest",
+      "headline": [
+        "Profile",
+        "pic detour"
+      ],
+      "copy": "Between app releases, I asked Gemini for a new profile photo. Even my face got a redesign.",
+      "scope": "Dec 2026 desktop"
+    },
+    {
+      "number": 15,
+      "label": "The group chat",
+      "headline": [
+        "Three AI",
+        "assistants"
+      ],
+      "copy": "ChatGPT, Gemini and Claude. One more and I’m scheduling a team offsite.",
+      "scope": "Dec 2026 desktop"
+    },
+    {
+      "number": 16,
+      "label": "My writing style",
+      "headline": [
+        "“Can you",
+        "also…”"
+      ],
+      "copy": "Build checks. Lint. Unit tests. A whole sprint in three words.",
+      "scope": "Dec 2026 desktop"
+    },
+    {
+      "number": 17,
+      "label": "The follow-up",
+      "headline": [
+        "“Go",
+        "ahead…”"
+      ],
+      "copy": "Then I added branch protection. Even my approvals come with acceptance criteria.",
+      "scope": "Dec 2026 desktop"
+    },
+    {
+      "number": 18,
+      "label": "Best supporting actor",
+      "headline": [
+        "SUPERMAN",
+        "went offline"
+      ],
+      "copy": "I named a network drive after a superhero. Guess who had to rescue it.",
+      "scope": "Dec 2026 desktop"
+    },
+    {
+      "number": 19,
+      "label": "The light roast",
+      "headline": [
+        "12 PR",
+        "reviews"
+      ],
+      "copy": "I opened 549 pull requests. I may have been keeping the rest of the team busy.",
+      "scope": "2026 through Dec 19"
+    },
+    {
+      "number": 20,
+      "label": "The encore",
+      "headline": [
+        "One small",
+        "thing."
+      ],
+      "copy": "I got a six-card recap. Then I said “Can you also…” You’re on card twenty.",
+      "scope": "2026 through Dec 19"
+    }
+  ],
+  "history": {
+    "shortcuts": {
+      "Tab": 23,
+      "V": 10,
+      "C": 5,
+      "T": 4,
+      "K": 3,
+      "A": 3
+    },
+    "windowChanges": {
+      "Safari": 72,
+      "Finder": 39,
+      "Claude Duet": 28,
+      "Gemini": 25,
+      "ChatGPT": 24,
+      "Claude": 11,
+      "Slack": 2
+    }
+  }
+}

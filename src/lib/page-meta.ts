@@ -64,6 +64,12 @@ export const sectionMeta = {
     description:
       "Games and Gadget (GoGs): Vishruth Harithsa’s new space for games, gadgets and personal experiences.",
   },
+  wrapped: {
+    light: "#fff8e3",
+    dark: "#131126",
+    description:
+      "Vishruth Harithsa’s 2026 coding year in 20 stories, with GitHub stats, desktop habits, and one small fix.",
+  },
   privacy: {
     light: "#f9f6ef",
     dark: "#181c1b",
