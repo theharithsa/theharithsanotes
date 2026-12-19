@@ -1,5 +1,9 @@
 # Hosting storage cap and local archives / issue #90
 
+## Coding Wrapped controls / issue #153
+
+Playback uses one compact row with a story count, previous, play or pause, next and More. More opens the story picker, sound, share, poster download and full screen. The linked PR carries the responsive, keyboard and production checks.
+
 ## Coding Wrapped splash / issue #151
 
 The Wrapped route shows a viewport-filling native dialog for the first load. Its geometric wipe reveals the page, and Skip intro and Escape dismiss it immediately. Deep links and reduced-motion preferences open the page directly. A sound request can cue the splash when playback begins. The display titles are expanded horizontally with room reserved at each layout size. The linked PR carries the production checks.

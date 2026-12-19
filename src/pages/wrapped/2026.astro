@@ -183,53 +183,80 @@ const palettes = [
       </div>
 
       <div data-controls class="wrapped-controls wrapped-width" hidden>
-        <div class="wrapped-transport">
+        <span class="wrapped-progress" data-progress>
+          01 / {wrappedStories.length}
+        </span>
+        <div class="wrapped-transport" role="group" aria-label="Story playback">
           <button
             type="button"
             data-previous
             aria-label="Previous story"
             title="Previous story (left arrow)"
           >
-            Previous
+            <span class="wrapped-chevron" aria-hidden="true"></span>
           </button>
-          <div class="wrapped-progress">
-            <label class="wrapped-sr" for="wrapped-story-select">
-              Jump to a story
-            </label>
-            <select id="wrapped-story-select" data-select>
-              {wrappedStories.map((story) => (
-                <option value={story.number}>
-                  {String(story.number).padStart(2, "0")} /{" "}
-                  {wrappedStories.length}, {story.headline.join(" ")}
-                </option>
-              ))}
-            </select>
-          </div>
+          <button
+            type="button"
+            data-play
+            aria-label="Play"
+            title="Play (space)"
+          >
+            <span class="wrapped-play-icon" aria-hidden="true"></span>
+          </button>
           <button
             type="button"
             data-next
             aria-label="Next story"
             title="Next story (right arrow)"
           >
-            Next
+            <span class="wrapped-chevron" aria-hidden="true"></span>
           </button>
         </div>
-        <div class="wrapped-tools">
-          <button type="button" data-play title="Play or pause (space)">
-            Play
+        <div class="wrapped-more">
+          <button
+            type="button"
+            data-more
+            popovertarget="wrapped-options"
+            aria-label="More story controls"
+            title="More story controls"
+          >
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+              <circle cx="4" cy="10" r="1.65" fill="currentColor"></circle>
+              <circle cx="10" cy="10" r="1.65" fill="currentColor"></circle>
+              <circle cx="16" cy="10" r="1.65" fill="currentColor"></circle>
+            </svg>
           </button>
-          <button type="button" data-sound aria-pressed="false">
-            Sound
-          </button>
-          <button type="button" data-share>
-            Share
-          </button>
-          <a href={storyPoster(1)} data-download download>
-            Save poster
-          </a>
-          <button type="button" data-fullscreen hidden>
-            Full screen
-          </button>
+          <div
+            id="wrapped-options"
+            class="wrapped-options"
+            data-options
+            popover
+          >
+            <label for="wrapped-story-select">Jump to story</label>
+            <select id="wrapped-story-select" data-select>
+              {wrappedStories.map((story) => (
+                <option value={story.number}>
+                  {String(story.number).padStart(2, "0")}.{" "}
+                  {story.headline.join(" ")}
+                </option>
+              ))}
+            </select>
+            <button type="button" data-sound aria-pressed="false">
+              Sound{" "}
+              <span aria-hidden="true" data-sound-state>
+                Off
+              </span>
+            </button>
+            <button type="button" data-share>
+              Share
+            </button>
+            <a href={storyPoster(1)} data-download download>
+              Save poster
+            </a>
+            <button type="button" data-fullscreen hidden>
+              Full screen
+            </button>
+          </div>
         </div>
       </div>
       <audio
