@@ -1,5 +1,9 @@
 # Hosting storage cap and local archives / issue #90
 
+## Coding Wrapped splash / issue #151
+
+The Wrapped route shows a viewport-filling native dialog for the first load. Its geometric wipe reveals the page, and Skip intro and Escape dismiss it immediately. Deep links and reduced-motion preferences open the page directly. A sound request can cue the splash when playback begins. The display titles are expanded horizontally with room reserved at each layout size. The linked PR carries the production checks.
+
 ## Coding Wrapped opening / issue #149
 
 The homepage can request audio playback. The Wrapped player starts the cover cues with the soundtrack once the browser permits playback, keeps the track continuous between cards, and offers an explicit play button when a browser requires a tap. The desktop figures use the December 17 through 19 sample. The Mac mini figures cover shortcuts and window changes. The Windows figures are aggregate completed turns from the local Codex app, deduplicated by turn ID. The linked PR carries check and release evidence.

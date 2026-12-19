@@ -1,0 +1,105 @@
+---
+import { storyPoster } from "../../lib/coding-wrapped";
+---
+
+<dialog
+  class="wrapped-splash"
+  data-wrapped-splash
+  aria-label="Coding Wrapped 2026 introduction"
+>
+  <div class="wrapped-splash-orbit" aria-hidden="true"></div>
+  <div class="wrapped-splash-ribbon" aria-hidden="true"></div>
+  <div class="wrapped-splash-bar">
+    <img
+      class="wrapped-splash-logo"
+      src="/brand/v1/logo-horizontal-white.svg"
+      alt="The Harithsa Notes"
+      width="200"
+      height="40"
+    />
+    <div class="wrapped-splash-actions">
+      <button type="button" data-splash-sound hidden>
+        Play with sound
+      </button>
+      <button type="button" data-splash-skip autofocus>
+        Skip intro
+      </button>
+    </div>
+  </div>
+
+  <div class="wrapped-splash-body" aria-hidden="true">
+    <div class="wrapped-splash-copy">
+      <p class="wrapped-splash-title">
+        <span>Coding</span>
+        <span>Wrapped</span>
+      </p>
+      <span class="wrapped-splash-year">2026</span>
+    </div>
+    <div class="wrapped-splash-poster">
+      <img
+        src={storyPoster(1)}
+        width="1080"
+        height="1920"
+        alt=""
+        decoding="async"
+      />
+    </div>
+  </div>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const splash = document.currentScript?.previousElementSibling;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (
+      !splash ||
+      typeof splash.showModal !== "function" ||
+      motion.matches ||
+      window.location.hash
+    )
+      return;
+
+    let waiting;
+    let deadline;
+    const dismiss = () => {
+      if (splash.open) splash.close();
+    };
+    const start = () => {
+      if (!splash.open || splash.hasAttribute("data-running")) return;
+      clearTimeout(waiting);
+      splash.setAttribute("data-running", "");
+      deadline = window.setTimeout(dismiss, 2450);
+    };
+    const motionChanged = (event) => {
+      if (event.matches) dismiss();
+    };
+    splash.addEventListener("wrapped:intro", start);
+    splash.addEventListener("animationend", (event) => {
+      if (
+        event.target === splash &&
+        event.animationName === "wrapped-splash-wipe"
+      )
+        dismiss();
+    });
+    splash
+      .querySelector("[data-splash-skip]")
+      ?.addEventListener("click", dismiss);
+    splash.addEventListener(
+      "close",
+      () => {
+        clearTimeout(waiting);
+        clearTimeout(deadline);
+        motion.removeEventListener("change", motionChanged);
+      },
+      { once: true },
+    );
+    motion.addEventListener("change", motionChanged);
+
+    splash.showModal();
+    if (new URL(window.location.href).searchParams.get("play") === "sound") {
+      waiting = window.setTimeout(start, 650);
+    } else {
+      start();
+    }
+  })();
+</script>

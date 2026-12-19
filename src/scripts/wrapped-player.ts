@@ -42,6 +42,12 @@ function mountPlayer(player: HTMLElement): void {
   )
     return;
 
+  const splash = document.querySelector<HTMLDialogElement>(
+    "[data-wrapped-splash]",
+  );
+  const splashSound = splash?.querySelector<HTMLButtonElement>(
+    "[data-splash-sound]",
+  );
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0;
   let playing = false;
@@ -68,6 +74,10 @@ function mountPlayer(player: HTMLElement): void {
   function animateOpening(): void {
     clearOpeningAnimation();
     if (motion.matches) return;
+    if (splash?.open) {
+      splash.dispatchEvent(new Event("wrapped:intro"));
+      return;
+    }
     const cover = stories[0];
     const titles = Array.from(cover.querySelectorAll(".wrapped-lockup > span"));
     const cues = [
@@ -181,6 +191,10 @@ function mountPlayer(player: HTMLElement): void {
     select!.value = String(index + 1);
     play!.textContent = playing || openingPending ? "Pause" : "Play";
     startSound!.disabled = openingPending;
+    if (splashSound) {
+      splashSound.disabled = openingPending;
+      splashSound.hidden = soundOn;
+    }
     stories[0].toggleAttribute("data-loading-sound", openingPending);
     sound!.setAttribute("aria-pressed", String(soundOn));
     const posterSource = stories[index].dataset.poster;
@@ -330,6 +344,7 @@ function mountPlayer(player: HTMLElement): void {
   }
 
   startSound.addEventListener("click", () => void beginOpening(true));
+  splashSound?.addEventListener("click", () => void beginOpening(true, true));
   startMuted.addEventListener("click", () => void beginOpening(false));
   previous.addEventListener("click", () => move(index - 1));
   next.addEventListener("click", () => move(index + 1));
