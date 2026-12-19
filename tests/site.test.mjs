@@ -363,30 +363,69 @@ function telemetryHarness(
   blocked = false,
   pathname = "/",
   search = "",
+  articleSlug,
 ) {
   const handlers = new Map();
+  const windowHandlers = new Map();
   const controls = new Map();
   const requests = [];
   const events = [];
-  const banner = { hidden: true };
+  const readings = [];
+  const banner = { hidden: true, querySelector: () => null };
+  const openSettings = {
+    addEventListener: (_event, callback) => handlers.set("settings", callback),
+  };
+  const body = articleSlug ? {} : null;
+  const end = articleSlug
+    ? {
+        dataset: { readerArticle: articleSlug },
+        closest: () => ({ querySelector: () => body }),
+      }
+    : null;
+  let onIntersection;
+  let now = 0;
   const storage = new Map(stored ? [["harithsa.analytics.v1", stored]] : []);
-  for (const consent of ["granted", "denied"])
+  for (const consent of ["cookieless", "granted", "denied"])
     controls.set(consent, {
       dataset: { consent },
       addEventListener: (_event, handler) =>
         (controls.get(consent).click = handler),
     });
+  const documentStub = {
+    visibilityState: "visible",
+    addEventListener: (event, callback) => handlers.set(event, callback),
+    removeEventListener: (event) => handlers.delete(event),
+    querySelector: (selector) => {
+      if (selector === "[data-reader-article]") return end;
+      return banner;
+    },
+    querySelectorAll: (selector) =>
+      selector === "[data-consent]" ? [...controls.values()] : [openSettings],
+    createElement: () => ({ addEventListener: () => {} }),
+    head: { append: (element) => requests.push(element.src) },
+  };
+  class Observer {
+    constructor(callback) {
+      onIntersection = callback;
+    }
+    observe() {}
+    disconnect() {}
+  }
+  const windowStub = {
+    addEventListener: (event, callback) => windowHandlers.set(event, callback),
+    removeEventListener: (event) => windowHandlers.delete(event),
+    IntersectionObserver: Observer,
+    dynatrace: {
+      sendBizEvent: (type, fields) => events.push({ type, fields }),
+    },
+  };
   const context = vm.createContext({
     URLSearchParams,
-    window: {
-      addEventListener: () => {},
-      dynatrace: {
-        sendBizEvent: (type, fields) => events.push({ type, fields }),
-      },
-    },
+    IntersectionObserver: Observer,
+    window: windowStub,
     location: {
       hostname,
-      origin: `https://${hostname}`,
+      origin: "https://" + hostname,
       pathname,
       search,
       reload: () => {},
@@ -401,38 +440,144 @@ function telemetryHarness(
         storage.set(key, value);
       },
     },
-    document: {
-      addEventListener: (event, callback) => handlers.set(event, callback),
-      querySelector: () => banner,
-      querySelectorAll: (selector) =>
-        selector === "[data-consent]" ? [...controls.values()] : [],
-      createElement: () => ({ addEventListener: () => {} }),
-      head: { append: (element) => requests.push(element.src) },
+    document: documentStub,
+    crypto: { randomUUID: () => "12345678-1234-4567-8765-123456789abc" },
+    performance: { now: () => now, getEntriesByType: () => [] },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    fetch: (url, options) => {
+      readings.push({ url, options, data: JSON.parse(options.body) });
+      return Promise.resolve();
     },
   });
   vm.runInContext(client, context);
   handlers.get("DOMContentLoaded")();
   const emit = vm.runInContext("emitReaderEvent", context);
-  return { requests, banner, controls, storage, events, emit };
+  return {
+    requests,
+    banner,
+    controls,
+    storage,
+    events,
+    emit,
+    readings,
+    windowStub,
+    openSettings: () => handlers.get("settings")(),
+    syncStoredChoice: (choice) => {
+      storage.set("harithsa.analytics.v1", choice);
+      windowHandlers.get("storage")({ key: "harithsa.analytics.v1" });
+    },
+    intersect: (time, visible) => {
+      now = time;
+      onIntersection([{ target: body, isIntersecting: visible }]);
+    },
+    visibility: (time, state) => {
+      now = time;
+      documentStub.visibilityState = state;
+      handlers.get("visibilitychange")?.();
+    },
+    leave: (time) => {
+      now = time;
+      windowHandlers.get("pagehide")?.();
+    },
+  };
 }
 
-test("first visit and denied consent do not request monitoring scripts", () => {
-  const first = telemetryHarness("theharithsa.com");
+test("cookieless page views start on first visit and the footer can disable them", () => {
+  const first = telemetryHarness("theharithsanotes.com");
+  assert.equal(first.banner.hidden, true);
+  assert.equal(first.requests.length, 1);
+  assert.match(first.requests[0], /googletagmanager\.com/);
+  assert.equal(first.windowStub.dataLayer[0][2].analytics_storage, "denied");
+  assert.equal(first.windowStub.dataLayer[0][2].ad_storage, "denied");
+  first.openSettings();
   assert.equal(first.banner.hidden, false);
-  assert.deepEqual(first.requests, []);
   first.controls.get("denied").click();
   assert.equal(first.banner.hidden, true);
   assert.equal(first.storage.get("harithsa.analytics.v1"), "denied");
-  assert.deepEqual(first.requests, []);
-  assert.equal(
-    telemetryHarness("theharithsa.com", "denied").banner.hidden,
-    true,
+  assert.equal(first.windowStub["ga-disable-G-VZF9P08XB9"], true);
+  const denied = telemetryHarness("theharithsanotes.com", "denied");
+  assert.deepEqual(denied.requests, []);
+  denied.controls.get("cookieless").click();
+  assert.equal(denied.storage.get("harithsa.analytics.v1"), "cookieless");
+});
+
+test("article time counts visible body intervals and reports each interval once", () => {
+  const view = telemetryHarness(
+    "theharithsanotes.com",
+    undefined,
+    false,
+    "/my-article",
+    "?ref=should-not-send",
+    "my-article",
   );
+  view.intersect(1000, true);
+  view.visibility(8000, "hidden");
+  view.leave(8000);
+  view.visibility(30000, "visible");
+  view.intersect(32000, false);
+  view.leave(37000);
+  assert.deepEqual(
+    view.readings.map((reading) => reading.data.duration),
+    [7000, 2000],
+  );
+  for (const reading of view.readings) {
+    assert.equal(reading.url, "/api/cms/reader-event");
+    assert.equal(reading.options.credentials, "omit");
+    assert.equal(reading.data.slug, "my-article");
+    assert.equal(reading.data.visitId, view.readings[0].data.visitId);
+  }
+  const google = view.windowStub.dataLayer.filter(
+    (command) => command[1] === "article_read_time",
+  );
+  assert.deepEqual(
+    Array.from(google, (command) => command[2].article_read_time_ms),
+    [7000, 2000],
+  );
+  assert.doesNotMatch(
+    JSON.stringify(view.windowStub.dataLayer),
+    /should-not-send/,
+  );
+});
+
+test("opting out while reading drops the unreported interval", () => {
+  const view = telemetryHarness(
+    "theharithsanotes.com",
+    undefined,
+    false,
+    "/my-article",
+    "",
+    "my-article",
+  );
+  view.intersect(1000, true);
+  view.controls.get("denied").click();
+  view.visibility(20000, "hidden");
+  view.leave(20000);
+  assert.deepEqual(view.readings, []);
+});
+
+test("opting out in another tab stops collection in an open article", () => {
+  const view = telemetryHarness(
+    "theharithsanotes.com",
+    undefined,
+    false,
+    "/my-article",
+    "",
+    "my-article",
+  );
+  view.intersect(1000, true);
+  view.syncStoredChoice("denied");
+  view.visibility(5000, "hidden");
+  assert.equal(view.windowStub["ga-disable-G-VZF9P08XB9"], true);
+  assert.deepEqual(view.readings, []);
 });
 
 test("private workspace and draft previews never load browser analytics", () => {
   for (const [path, query] of [
     ["/admin", ""],
+    ["/people-and-journal/journal", ""],
+    ["/account", ""],
+    ["/search", ""],
     ["/the-war-room-is-dead", "?preview=blogs:draft"],
   ]) {
     const view = telemetryHarness(
@@ -481,6 +626,11 @@ test("reader business events require public analytics consent", () => {
 test("local preview stays isolated from production even when consent is granted", () => {
   const local = telemetryHarness("127.0.0.1", "granted");
   assert.deepEqual(local.requests, []);
+  const preview = telemetryHarness(
+    "the-harithsa-notes-94--review.web.app",
+    "granted",
+  );
+  assert.deepEqual(preview.requests, []);
   const blocked = telemetryHarness("localhost", undefined, true);
   assert.doesNotThrow(() => blocked.controls.get("granted").click());
   assert.deepEqual(blocked.requests, []);

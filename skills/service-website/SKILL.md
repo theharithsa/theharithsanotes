@@ -22,6 +22,8 @@ Medium archive: `medium-articles.json` owns 75 imported articles, alongside 13 e
 
 Presentation/browsing: books.ts exposes only the 50 confirmed read books; book-genres.json owns editorial genres. Projects filters existing categories. GoGs remains an empty journal with original menu art. page-meta.ts owns canonical aliases, section descriptions and browser colours; Base emits social and structured metadata. theme.ts owns system/default/manual preference and resilient local persistence; site.css owns both palettes. See docs/browsing-and-themes.md.
 
+Public readership analytics starts without cookies. The footer controls the stored preference, and the existing blog end marker identifies which article to time. Route browser changes through `src/scripts/telemetry.ts` and keep the reader endpoint's strict payload, origin check, budget and server-only ingest credentials. The [analytics runbook](../../docs/cms-observability.md#browser-analytics-and-article-reading-time) defines events and verification.
+
 Use the task's shared workflow skill; keep this file about the actual service. Continuation owns the current work/evidence/next action.
 
 Public blog figures can render bar charts and time series from a two-column HTML table. Keep the caption, source link and table in the submitted content. See the chart markup in [the content API guide](../../docs/content-api.md#charts-in-blog-articles).

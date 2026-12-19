@@ -64,7 +64,7 @@ function routeName(path: string): string {
   if (parts[0] === "api" && parts[1] === "reading")
     return "/api/reading/:collection/:post";
   if (parts[0] === "api")
-    return `/api/${parts[1] === "v1" ? "v1" : "cms"}/${["health", "me", "session", "entries", "audit", "media", "ci", "delivery", "keys", "workspace"].includes(parts[2] ?? "") ? parts[2] : "unknown"}${parts.length > 3 ? "/:entry" : ""}`;
+    return `/api/${parts[1] === "v1" ? "v1" : "cms"}/${["health", "me", "session", "entries", "audit", "media", "ci", "delivery", "keys", "workspace", "reader-event"].includes(parts[2] ?? "") ? parts[2] : "unknown"}${parts.length > 3 ? "/:entry" : ""}`;
   if (parts[0] === "media") return "/media/:image/:variant";
   if (parts.length === 0) return "/";
   if (!rootRoutes.has(parts[0]!)) return "/:article";
@@ -228,8 +228,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
           requestCount.add(1, { route, method, outcome, "error.type": code });
           requestDuration.record(seconds, { route, method, outcome });
           if (
-            route !== "/api/cms/delivery" ||
-            [401, 403].includes(response.status)
+            route !== "/api/cms/reader-event" &&
+            (route !== "/api/cms/delivery" ||
+              [401, 403].includes(response.status))
           )
             await enqueueAudit(
               auditEvent(

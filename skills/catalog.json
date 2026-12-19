@@ -145,6 +145,7 @@
         "src/scripts/telemetry.ts",
         "src/pages/admin.astro",
         "src/pages/api/cms/[...path].ts",
+        "src/server/reader-analytics.ts",
         "src/pages/api/v1/[...path].ts",
         "src/pages/admin/api.astro",
         "jobs/workspace-catalog/main.mts",

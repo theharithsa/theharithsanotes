@@ -1746,6 +1746,7 @@ figure {
 }
 .consent-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 @media (min-width: 1600px) {
