@@ -376,7 +376,12 @@ function telemetryHarness(
     addEventListener: (_event, callback) => handlers.set("settings", callback),
   };
   const body = articleSlug ? {} : null;
-  const end = articleSlug ? { dataset: { readerArticle: articleSlug } } : null;
+  const end = articleSlug
+    ? {
+        dataset: { readerArticle: articleSlug },
+        closest: () => ({ querySelector: () => body }),
+      }
+    : null;
   let onIntersection;
   let now = 0;
   const storage = new Map(stored ? [["harithsa.analytics.v1", stored]] : []);
@@ -392,7 +397,6 @@ function telemetryHarness(
     removeEventListener: (event) => handlers.delete(event),
     querySelector: (selector) => {
       if (selector === "[data-reader-article]") return end;
-      if (selector === "[data-article-reading-body]") return body;
       return banner;
     },
     querySelectorAll: (selector) =>

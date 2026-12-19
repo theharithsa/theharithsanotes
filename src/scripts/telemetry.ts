@@ -132,8 +132,8 @@ function startRum(): void {
 }
 
 function observeReading(): (() => void) | undefined {
-  const body = document.querySelector("[data-article-reading-body]");
   const end = document.querySelector<HTMLElement>("[data-reader-article]");
+  const body = end?.closest("article")?.querySelector(".post-body");
   const slug = end?.dataset.readerArticle;
   if (
     !body ||
