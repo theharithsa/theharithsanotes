@@ -10,8 +10,17 @@ import {
   wrappedPeriod,
   wrappedStats,
   wrappedStories,
+  wrappedStoryScope,
+  wrappedWindowsCodex,
 } from "../../lib/coding-wrapped";
 import "../../styles/wrapped.css";
+
+const windowsAside =
+  "On my Windows PC, Codex finished " +
+  wrappedWindowsCodex.completedTurns +
+  " turns across " +
+  wrappedWindowsCodex.sessions +
+  " sessions in the same sample. Apparently, “can you also” works on Windows too.";
 
 const palettes = [
   "violet",
@@ -85,14 +94,22 @@ const palettes = [
                       <button
                         class="wrapped-button wrapped-button-primary"
                         type="button"
-                        data-start
+                        data-start-sound
                         hidden
                       >
                         <span
                           class="wrapped-play-icon"
                           aria-hidden="true"
                         ></span>{" "}
-                        Play the stories
+                        Play with sound
+                      </button>
+                      <button
+                        class="wrapped-quiet-link wrapped-muted-start"
+                        type="button"
+                        data-start-muted
+                        hidden
+                      >
+                        Play muted
                       </button>
                       <a class="wrapped-quiet-link" href="#numbers">
                         Explore the numbers
@@ -111,7 +128,12 @@ const palettes = [
                       ))}
                     </h2>
                     <p class="wrapped-lede">{story.copy}</p>
-                    <p class="wrapped-date">{story.scope}</p>
+                    <p class="wrapped-date">
+                      {wrappedStoryScope(story.number, story.scope)}
+                    </p>
+                    {story.number === 15 && (
+                      <p class="wrapped-windows-aside">{windowsAside}</p>
+                    )}
                     {story.number === wrappedStories.length && (
                       <div class="wrapped-entry">
                         <button
@@ -241,7 +263,8 @@ const palettes = [
                 </a>
               </h3>
               <p>{story.copy}</p>
-              <small>{story.scope}</small>
+              <small>{wrappedStoryScope(story.number, story.scope)}</small>
+              {story.number === 15 && <p>{windowsAside}</p>}
             </li>
           ))}
         </ol>

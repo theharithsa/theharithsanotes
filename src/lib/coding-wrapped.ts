@@ -5,6 +5,13 @@ export const wrappedAudio = "/audio/coding-wrapped-2026.mp3";
 export const wrappedStories = snapshot.stories;
 export const wrappedRepositories = snapshot.repositories;
 export const wrappedHistory = snapshot.history;
+export const wrappedWindowsCodex = snapshot.windowsCodex;
+export const wrappedDesktopPeriod =
+  "December 17 through 19, 2026, ending at 9:38 a.m. IST on the 19th";
+
+export function wrappedStoryScope(number: number, scope: string): string {
+  return number >= 11 && number <= 18 ? "Mac mini, " + scope : scope;
+}
 export const wrappedGitHub = snapshot.github;
 export const wrappedPeriod = "January 1–December 19, 2026";
 export const formatCount = new Intl.NumberFormat("en-US").format;

@@ -658,6 +658,11 @@
       "scope": "2026 through Dec 19"
     }
   ],
+  "windowsCodex": {
+    "completedTurns": 44,
+    "sessions": 3,
+    "busiestSession": 27
+  },
   "history": {
     "shortcuts": {
       "Tab": 23,

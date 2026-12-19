@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.1
+
+- Start the Wrapped opening in time with the soundtrack and include aggregate Windows Codex activity.
+
 ## 1.24.0
 
 - Add the 2026 Coding Wrapped story player, contribution explorer, and homepage banner.
