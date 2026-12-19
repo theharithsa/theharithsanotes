@@ -116,7 +116,9 @@
       "sourcePaths": ["scripts"],
       "entrypoints": [
         "scripts/check_foundation.py",
-        "scripts/add_service_skill.py"
+        "scripts/add_service_skill.py",
+        "scripts/build_public_docs.py",
+        "scripts/check_docs_impact.py"
       ],
       "owner": "theharithsa",
       "status": "active",
@@ -125,17 +127,19 @@
         "schemas/catalog.schema.json",
         "schemas/project.schema.json",
         "schemas/evidence.schema.json",
-        "docs/policy-map.md"
+        "docs/policy-map.md",
+        "docs/public-guides.json"
       ],
       "testCommands": ["sh scripts/check.sh"],
       "continuation": "skills/service-foundation-tooling/continuation.md",
-      "lastReviewedRevision": "dceb62c9966602c36bcffa35faad858abd21f36b"
+      "lastReviewedRevision": "5b2d9926c9323245113e41dad2cb6c3215e0dbc4"
     },
     {
       "id": "website",
       "skillId": "service-website",
       "sourcePaths": [
         "src",
+        "runtime",
         "jobs/content-migration",
         "jobs/workspace-catalog"
       ],
@@ -147,6 +151,8 @@
         "src/pages/api/cms/[...path].ts",
         "src/pages/api/v1/[...path].ts",
         "src/pages/admin/api.astro",
+        "src/pages/entertainment/music-in-2026.astro",
+        "runtime/firebase-function.mjs",
         "jobs/workspace-catalog/main.mts",
         "src/middleware.ts"
       ],
@@ -155,7 +161,8 @@
       "dependsOn": [],
       "contracts": [
         "docs/decisions.md",
-        "docs/observability.md",
+        "docs/cms-observability.md",
+        "docs/firebase-only-migration.md",
         "firebase.json",
         "docs/cms-architecture.md",
         "firestore.rules",
@@ -170,7 +177,7 @@
         "npm run build:server"
       ],
       "continuation": "skills/service-website/continuation.md",
-      "lastReviewedRevision": "1c5a7a4ebc4075a29d5ce8d04ff6c9ca95b9eaad"
+      "lastReviewedRevision": "5b2d9926c9323245113e41dad2cb6c3215e0dbc4"
     },
     {
       "id": "content-audit",
@@ -180,13 +187,13 @@
       "owner": "theharithsa",
       "status": "active",
       "dependsOn": ["website"],
-      "contracts": ["docs/cms-architecture.md", "docs/observability.md"],
+      "contracts": ["docs/cms-architecture.md", "docs/cms-observability.md"],
       "testCommands": [
         "npm run test:cms",
         "node --test tests/telemetry.test.mjs"
       ],
       "continuation": "skills/service-content-audit/continuation.md",
-      "lastReviewedRevision": null
+      "lastReviewedRevision": "5b2d9926c9323245113e41dad2cb6c3215e0dbc4"
     }
   ]
 }

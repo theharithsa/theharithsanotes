@@ -1,3 +1,16 @@
+# Website continuation
+
+Reviewed application source `5b2d9926c9323245113e41dad2cb6c3215e0dbc4` for issues [#142](https://github.com/theharithsa/theharithsanotes/issues/142), [#140](https://github.com/theharithsa/theharithsanotes/issues/140), [#138](https://github.com/theharithsa/theharithsanotes/issues/138), [#136](https://github.com/theharithsa/theharithsanotes/issues/136) and the related release and routing work.
+
+- **Music feature, PR #143.** Entertainment links to the public essay. The soundtrack plays on request and the release stage sends its MP3 and responsive cover art to Firebase Storage. The December 7 smoke check returned 200 for the homepage, Entertainment, the essay and CMS health. Dynatrace showed successful Cloud Build and Hosting events for this SHA and Hosting version `9fd4b286958f8fc1`. See the [website CI run](https://github.com/theharithsa/theharithsanotes/actions/runs/47550353068).
+- **Project features, PRs #135, #139 and #141.** Feature screenshots now sit beneath the feature they illustrate. Preserve older overview screenshot placement and full-size links. The FinBuddy Product Hunt badge belongs in the project header.
+- **Mobile Workspace, PR #137.** The navigation starts collapsed, closes when a collection is selected and returns keyboard focus when appropriate. Check these interactions with an owner session before releasing navigation changes.
+- **Routing and telemetry, PRs #111, #128 and #130.** Keep the alias/probe policy in `src/data/hosting-paths.json` and verify Hosting’s static 404 separately from origin 404s. Origin records identify the public path and known legacy asset without capturing raw query strings. See the [404 troubleshooting guidance](../../docs/cms-observability.md#investigating-application-404s).
+
+For the next release, stage the reviewed SHA and verify the managed Function pin, media redirects and People and Journal access. Record deployment and Grail receipt evidence in the change’s handoff.
+
+## Historical releases
+
 # Hosting storage cap and local archives / issue #90
 
 ## Coding Wrapped controls / issue #153

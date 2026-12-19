@@ -15,7 +15,9 @@ Owner: theharithsa. Scope: Python standard-library repository tooling; no applic
 | `scripts/check_links.py` | Local Markdown links in regular/hidden docs; no network; fenced examples excluded |
 | `scripts/add_service_skill.py` | Planned skill/continuation/catalog registration; no application source creation |
 | `scripts/repository_ruleset.py` | Local preview by default; explicit authorized apply and read-back verification |
-| `scripts/check.sh` | The shared CI/local/catalog entrypoint: foundation, links, tests; fails before later steps after error |
+| `scripts/build_public_docs.py` | Builds and validates the curated GitHub Pages guides and demo from `docs/public-guides.json` and `site/` |
+| `scripts/check_docs_impact.py` | Validates the PR's documentation decision in CI |
+| `scripts/check.sh` | Runs foundation, links, public docs, tests and the PR documentation decision check |
 
 ## Registration and recovery
 
@@ -29,4 +31,4 @@ Owner: theharithsa. Scope: Python standard-library repository tooling; no applic
 - Run `sh scripts/check.sh`. Tests use synthetic temporary repositories, metadata failures, schema parity, generator failure paths, links, entrypoint behavior and ruleset previews/mocked apply.
 - Follow [delivery](../../docs/delivery.md) for source changes and [ruleset procedure](../../docs/repository-ruleset.md) for settings. Consumer upgrades arrive through reviewed PRs; there is no runtime deployment/database rollback for these local commands.
 - Template version/provenance follows [versioning](../../docs/versioning.md); app and upstream skill versions are separate. The partial bootstrap was removed in this baseline.
-- Runtime RUM/OTel/business events are inapplicable. GitHub Actions supplies check execution; no live Dynatrace observer/tenant integration is configured. Apply the [evidence contract](../../.agents/skills/app-launchpad/references/evidence.md) to handoff and reporting.
+- Foundation checks upload JUnit reports for the [trusted CI observer](../../docs/cms-observability.md#trusted-ci-reports). GitHub Pages publishes the curated output when the [product site workflow](../../.github/workflows/product-pages.yml) runs on `main`. Verify Pages separately from website runtime deployment.
