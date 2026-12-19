@@ -19,6 +19,7 @@ test("Firebase Hosting redirects public aliases and leaves reserved probes at th
       "/",
       "/from-five-readers-to-twenty-five",
       "/books/example",
+      "/wrapped/2026",
       "/podcasts/listening/example",
       "/people-and-journal/people/example",
       "/admin/invitations",

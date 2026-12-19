@@ -1,0 +1,261 @@
+---
+import "@fontsource-variable/figtree";
+import Base from "../../layouts/Base.astro";
+import WrappedInsights from "../../components/wrapped/Insights.astro";
+import {
+  formatCount,
+  storyId,
+  storyPoster,
+  wrappedAudio,
+  wrappedPeriod,
+  wrappedStats,
+  wrappedStories,
+} from "../../lib/coding-wrapped";
+import "../../styles/wrapped.css";
+
+const palettes = [
+  "violet",
+  "lime",
+  "ink",
+  "pink",
+  "orange",
+  "violet",
+  "ink",
+  "lime",
+  "violet",
+  "pink",
+  "ink",
+  "lime",
+  "orange",
+  "violet",
+  "pink",
+  "lime",
+  "ink",
+  "orange",
+  "pink",
+  "violet",
+];
+---
+
+<Base
+  title="Coding Wrapped 2026"
+  description="I opened my laptop to fix one small thing. 2,294 GitHub contributions later, here’s what happened."
+  image="/images/wrapped/2026/social-card.webp"
+  imageAlt="Coding Wrapped 2026 in cream and lime type beside Vishruth’s illustrated cursor"
+>
+  <div class="wrapped">
+    <section
+      id="wrapped-player"
+      data-wrapped-player
+      aria-label="Coding Wrapped story player"
+    >
+      <div class="wrapped-nav wrapped-width">
+        <a href="/meet-vish">Vishruth Harithsa</a>
+        <nav aria-label="Wrapped sections">
+          <a href="#numbers">The numbers</a>
+          <a href="#story-text">Read the stories</a>
+        </nav>
+      </div>
+      <div class="wrapped-stage" data-stage>
+        {wrappedStories.map((story, index) => (
+          <article
+            id={storyId(story.number)}
+            class:list={["wrapped-scene", { "wrapped-opening": index === 0 }]}
+            data-story
+            data-tone={palettes[index]}
+            data-poster={storyPoster(story.number)}
+            tabindex="-1"
+            hidden={index !== 0}
+            aria-labelledby={storyId(story.number) + "-title"}
+          >
+            <div class="wrapped-scene-inner wrapped-width">
+              <div class="scene-copy">
+                {index === 0 ? (
+                  <>
+                    <h1
+                      class="wrapped-lockup"
+                      id={storyId(story.number) + "-title"}
+                    >
+                      <span>Coding</span>
+                      <span>Wrapped</span>
+                      <span class="wrapped-lockup-year">2026</span>
+                    </h1>
+                    <p class="wrapped-lede">{story.copy}</p>
+                    <div class="wrapped-entry">
+                      <button
+                        class="wrapped-button wrapped-button-primary"
+                        type="button"
+                        data-start
+                        hidden
+                      >
+                        <span
+                          class="wrapped-play-icon"
+                          aria-hidden="true"
+                        ></span>{" "}
+                        Play the stories
+                      </button>
+                      <a class="wrapped-quiet-link" href="#numbers">
+                        Explore the numbers
+                      </a>
+                    </div>
+                    <p class="wrapped-date">{wrappedPeriod}</p>
+                  </>
+                ) : (
+                  <>
+                    <h2
+                      class="wrapped-scene-title"
+                      id={storyId(story.number) + "-title"}
+                    >
+                      {story.headline.map((line) => (
+                        <span>{line}</span>
+                      ))}
+                    </h2>
+                    <p class="wrapped-lede">{story.copy}</p>
+                    <p class="wrapped-date">{story.scope}</p>
+                    {story.number === wrappedStories.length && (
+                      <div class="wrapped-entry">
+                        <button
+                          type="button"
+                          class="wrapped-button"
+                          data-replay
+                        >
+                          Replay the story
+                        </button>
+                        <a href="#numbers" class="wrapped-quiet-link">
+                          Explore the numbers
+                        </a>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+              <div class="wrapped-scene-art" aria-hidden="true">
+                <span class="wrapped-art-halo"></span>
+                <div class="wrapped-art-print">
+                  {index === 0 ? (
+                    <img
+                      src={storyPoster(1)}
+                      width="1080"
+                      height="1920"
+                      alt=""
+                      fetchpriority="high"
+                      decoding="async"
+                    />
+                  ) : (
+                    <img
+                      data-art={storyPoster(story.number)}
+                      width="1080"
+                      height="1920"
+                      alt=""
+                      decoding="async"
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div data-controls class="wrapped-controls wrapped-width" hidden>
+        <div class="wrapped-transport">
+          <button
+            type="button"
+            data-previous
+            aria-label="Previous story"
+            title="Previous story (left arrow)"
+          >
+            Previous
+          </button>
+          <div class="wrapped-progress">
+            <label class="wrapped-sr" for="wrapped-story-select">
+              Jump to a story
+            </label>
+            <select id="wrapped-story-select" data-select>
+              {wrappedStories.map((story) => (
+                <option value={story.number}>
+                  {String(story.number).padStart(2, "0")} /{" "}
+                  {wrappedStories.length}, {story.headline.join(" ")}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            data-next
+            aria-label="Next story"
+            title="Next story (right arrow)"
+          >
+            Next
+          </button>
+        </div>
+        <div class="wrapped-tools">
+          <button type="button" data-play title="Play or pause (space)">
+            Play
+          </button>
+          <button type="button" data-sound aria-pressed="false">
+            Sound
+          </button>
+          <button type="button" data-share>
+            Share
+          </button>
+          <a href={storyPoster(1)} data-download download>
+            Save poster
+          </a>
+          <button type="button" data-fullscreen hidden>
+            Full screen
+          </button>
+        </div>
+      </div>
+      <audio
+        data-soundtrack
+        data-src={wrappedAudio}
+        preload="none"
+        hidden
+      ></audio>
+      <p class="wrapped-sr" data-announcement role="status"></p>
+      <p
+        class="wrapped-feedback wrapped-width"
+        data-feedback
+        role="status"
+        hidden
+      ></p>
+    </section>
+
+    <WrappedInsights />
+    <section
+      class="wrapped-transcript wrapped-width"
+      id="story-text"
+      aria-labelledby="wrapped-transcript-title"
+    >
+      <details>
+        <summary id="wrapped-transcript-title">
+          Read all {wrappedStories.length} stories
+        </summary>
+        <ol>
+          {wrappedStories.map((story) => (
+            <li>
+              <h3>
+                <a href={"#" + storyId(story.number)}>
+                  {story.headline.join(" ")}
+                </a>
+              </h3>
+              <p>{story.copy}</p>
+              <small>{story.scope}</small>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <p>
+        That one small fix turned into {formatCount(wrappedStats.total)}{" "}
+        contributions. And now a page about them.
+      </p>
+      <a href="#wrapped-player">Back to the opening</a>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import "../../scripts/wrapped-player";
+  import "../../scripts/wrapped-insights";
+</script>
