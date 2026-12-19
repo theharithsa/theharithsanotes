@@ -21,12 +21,12 @@ body:has(.wrapped) {
   --wrap-git-mid: #a891fa;
   --wrap-git-high: #7159da;
   --wrap-outline: #b3a7bf;
-  --wrap-dark-line: #635b7a;
+  --wrap-dark-line: #756c88;
   --wrap-shade: #2b2347;
   --wrap-display: "Figtree Variable", "Source Sans 3 Variable", sans-serif;
   --wrap-mono: "JetBrains Mono Variable", monospace;
   --wrap-gutter: clamp(1.15rem, 4.7vw, 5rem);
-  --wrap-title: clamp(2.65rem, 1.55rem + 6vw, 7.5rem);
+  --wrap-title: clamp(3rem, 1.55rem + 6vw, 7.5rem);
 }
 
 .wrapped {
@@ -299,9 +299,9 @@ body:has(.wrapped) {
 }
 
 .wrapped-scene-title {
-  min-inline-size: 0;
+  min-width: 0;
   overflow-wrap: break-word;
-  font-size: clamp(2.5rem, 1.6rem + 5vw, 6.4rem);
+  font-size: clamp(2.5rem, 1.6rem + 5vw, 6.25rem);
   letter-spacing: -0.072em;
   line-height: 1.01;
 }
@@ -632,6 +632,7 @@ body:has(.wrapped) {
   overflow: auto;
   max-block-size: 27rem;
   border: 2px solid var(--wrap-ink);
+  isolation: isolate;
 }
 .wrapped-table {
   border-collapse: separate;
