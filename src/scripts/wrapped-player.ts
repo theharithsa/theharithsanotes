@@ -13,7 +13,11 @@ function mountPlayer(player: HTMLElement): void {
   const previous = player.querySelector<HTMLButtonElement>("[data-previous]");
   const next = player.querySelector<HTMLButtonElement>("[data-next]");
   const play = player.querySelector<HTMLButtonElement>("[data-play]");
+  const progress = player.querySelector<HTMLElement>("[data-progress]");
+  const more = player.querySelector<HTMLButtonElement>("[data-more]");
+  const options = player.querySelector<HTMLElement>("[data-options]");
   const sound = player.querySelector<HTMLButtonElement>("[data-sound]");
+  const soundState = player.querySelector<HTMLElement>("[data-sound-state]");
   const select = player.querySelector<HTMLSelectElement>("[data-select]");
   const fullscreen =
     player.querySelector<HTMLButtonElement>("[data-fullscreen]");
@@ -31,7 +35,11 @@ function mountPlayer(player: HTMLElement): void {
     !previous ||
     !next ||
     !play ||
+    !progress ||
+    !more ||
+    !options ||
     !sound ||
+    !soundState ||
     !select ||
     !fullscreen ||
     !share ||
@@ -49,6 +57,7 @@ function mountPlayer(player: HTMLElement): void {
     "[data-splash-sound]",
   );
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
   let index = 0;
   let playing = false;
   let soundOn = false;
@@ -189,7 +198,13 @@ function mountPlayer(player: HTMLElement): void {
     previous!.disabled = index === 0;
     next!.disabled = index === stories.length - 1;
     select!.value = String(index + 1);
-    play!.textContent = playing || openingPending ? "Pause" : "Play";
+    progress!.textContent =
+      String(index + 1).padStart(2, "0") + " / " + stories.length;
+    const active = playing || openingPending;
+    const action = active ? "Pause" : "Play";
+    play!.toggleAttribute("data-playing", active);
+    play!.setAttribute("aria-label", action);
+    play!.title = action + " (space)";
     startSound!.disabled = openingPending;
     if (splashSound) {
       splashSound.disabled = openingPending;
@@ -197,6 +212,7 @@ function mountPlayer(player: HTMLElement): void {
     }
     stories[0].toggleAttribute("data-loading-sound", openingPending);
     sound!.setAttribute("aria-pressed", String(soundOn));
+    soundState!.textContent = soundOn ? "On" : "Off";
     const posterSource = stories[index].dataset.poster;
     if (posterSource) {
       poster!.href = posterSource;
@@ -343,6 +359,37 @@ function mountPlayer(player: HTMLElement): void {
     }
   }
 
+  function setFallbackOptions(open: boolean): void {
+    options!.hidden = !open;
+    more!.setAttribute("aria-expanded", String(open));
+  }
+
+  function closeOptions(): void {
+    if (supportsPopover) {
+      options!.hidePopover();
+      return;
+    }
+    const returnFocus = options!.contains(document.activeElement);
+    setFallbackOptions(false);
+    if (returnFocus) more!.focus();
+  }
+
+  if (!supportsPopover) {
+    setFallbackOptions(false);
+    more.setAttribute("aria-controls", options.id);
+    more.addEventListener("click", () => setFallbackOptions(options.hidden));
+    document.addEventListener("pointerdown", (event) => {
+      if (
+        event.target instanceof Node &&
+        !more.parentElement?.contains(event.target)
+      )
+        closeOptions();
+    });
+    player.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !options.hidden) closeOptions();
+    });
+  }
+
   startSound.addEventListener("click", () => void beginOpening(true));
   splashSound?.addEventListener("click", () => void beginOpening(true, true));
   startMuted.addEventListener("click", () => void beginOpening(false));
@@ -351,7 +398,10 @@ function mountPlayer(player: HTMLElement): void {
   play.addEventListener("click", () =>
     setPlaying(!(playing || openingPending)),
   );
-  select.addEventListener("change", () => move(Number(select.value) - 1));
+  select.addEventListener("change", () => {
+    closeOptions();
+    move(Number(select.value) - 1);
+  });
   player.querySelector("[data-replay]")?.addEventListener("click", () => {
     void beginOpening(soundOn);
   });
@@ -434,6 +484,7 @@ function mountPlayer(player: HTMLElement): void {
   if (document.fullscreenEnabled && player.requestFullscreen) {
     fullscreen.hidden = false;
     fullscreen.addEventListener("click", async () => {
+      closeOptions();
       try {
         if (document.fullscreenElement === player)
           await document.exitFullscreen();
@@ -451,6 +502,7 @@ function mountPlayer(player: HTMLElement): void {
   }
 
   share.addEventListener("click", async () => {
+    closeOptions();
     setPlaying(false);
     const url = new URL(location.href);
     url.hash = stories[index].id;
@@ -468,7 +520,10 @@ function mountPlayer(player: HTMLElement): void {
     }
   });
 
-  poster.addEventListener("click", () => setPlaying(false));
+  poster.addEventListener("click", () => {
+    closeOptions();
+    setPlaying(false);
+  });
 
   if (motion.matches) startMuted.textContent = "Start reading";
   controls.hidden = false;

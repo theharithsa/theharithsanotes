@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.3
+
+- Simplify the Coding Wrapped controls into a single playback row with secondary actions under More.
+
 ## 1.24.2
 
 - Add a full-screen opening to Coding Wrapped and widen the display typography across the recap.
