@@ -459,6 +459,10 @@ function telemetryHarness(
     readings,
     windowStub,
     openSettings: () => handlers.get("settings")(),
+    syncStoredChoice: (choice) => {
+      storage.set("harithsa.analytics.v1", choice);
+      windowHandlers.get("storage")({ key: "harithsa.analytics.v1" });
+    },
     intersect: (time, visible) => {
       now = time;
       onIntersection([{ target: body, isIntersecting: visible }]);
@@ -545,6 +549,22 @@ test("opting out while reading drops the unreported interval", () => {
   view.controls.get("denied").click();
   view.visibility(20000, "hidden");
   view.leave(20000);
+  assert.deepEqual(view.readings, []);
+});
+
+test("opting out in another tab stops collection in an open article", () => {
+  const view = telemetryHarness(
+    "theharithsanotes.com",
+    undefined,
+    false,
+    "/my-article",
+    "",
+    "my-article",
+  );
+  view.intersect(1000, true);
+  view.syncStoredChoice("denied");
+  view.visibility(5000, "hidden");
+  assert.equal(view.windowStub["ga-disable-G-VZF9P08XB9"], true);
   assert.deepEqual(view.readings, []);
 });
 

@@ -244,19 +244,50 @@ function start(): void {
   startRum();
 }
 
-function readConsent(): Consent {
+function readStoredConsent(): Consent | undefined {
   try {
     const value = localStorage.getItem(consentKey);
-    if (value === "granted" || value === "denied") return value;
+    if (value === "cookieless" || value === "granted" || value === "denied")
+      return value;
   } catch {
     /* The browser may disable storage. */
   }
-  return "cookieless";
 }
+
+function applyChoice(choice: Consent, saved: boolean): void {
+  const previous = current;
+  current = choice;
+  if (!enabled || current === previous) return;
+  if (current === "denied") {
+    stopReading?.();
+    stopReading = undefined;
+    window["ga-disable-G-VZF9P08XB9"] = true;
+  }
+  if (previous === "granted" && current !== "granted")
+    window.dtrum?.disable?.();
+  if (googleStarted && current !== "granted")
+    googleTag("consent", "update", googleConsent());
+  if (
+    saved &&
+    (current === "denied" || previous === "granted" || previous === "denied")
+  )
+    location.reload();
+  else start();
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== consentKey && event.key !== null) return;
+  applyChoice(readStoredConsent() ?? "cookieless", true);
+});
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  const choice = readStoredConsent();
+  if (choice) applyChoice(choice, true);
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const banner = document.querySelector<HTMLElement>(".consent-banner");
-  current = readConsent();
+  current = readStoredConsent() ?? "cookieless";
   start();
   document
     .querySelectorAll<HTMLButtonElement>("[data-consent]")
@@ -269,37 +300,15 @@ document.addEventListener("DOMContentLoaded", () => {
           choice !== "cookieless"
         )
           return;
-        const previous = current;
-        current = choice;
         let saved = false;
         try {
-          localStorage.setItem(consentKey, current);
+          localStorage.setItem(consentKey, choice);
           saved = true;
         } catch {
           /* Respect the choice for this page when storage is blocked. */
         }
         if (banner) banner.hidden = true;
-        if (current === "denied") {
-          stopReading?.();
-          stopReading = undefined;
-          window["ga-disable-G-VZF9P08XB9"] = true;
-        }
-        if (enabled && previous === "granted" && current !== "granted")
-          window.dtrum?.disable?.();
-        if (googleStarted && current !== "granted")
-          googleTag("consent", "update", googleConsent());
-        if (
-          enabled &&
-          saved &&
-          current !== previous &&
-          (current === "denied" ||
-            previous === "granted" ||
-            previous === "denied")
-        ) {
-          location.reload();
-        } else {
-          start();
-        }
+        applyChoice(choice, saved);
       });
     });
   document.querySelectorAll("[data-privacy-settings]").forEach((button) =>
