@@ -24,6 +24,8 @@ Presentation/browsing: books.ts exposes only the 50 confirmed read books; book-g
 
 Public readership analytics starts without cookies. The footer controls the stored preference, and the existing blog end marker identifies which article to time. Route browser changes through `src/scripts/telemetry.ts` and keep the reader endpoint's strict payload, origin check, budget and server-only ingest credentials. The [analytics runbook](../../docs/cms-observability.md#browser-analytics-and-article-reading-time) defines events and verification.
 
+The GA4 **Article reading time** exploration reports total foreground article time divided by page views for each path. Preserve page views in the denominator when editing the exploration. Verify processed GA4 data separately from an accepted collector request.
+
 Use the task's shared workflow skill; keep this file about the actual service. Continuation owns the current work/evidence/next action.
 
 Public blog figures can render bar charts and time series from a two-column HTML table. Keep the caption, source link and table in the submitted content. See the chart markup in [the content API guide](../../docs/content-api.md#charts-in-blog-articles).
