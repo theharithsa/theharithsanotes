@@ -157,6 +157,7 @@
       "contracts": [
         "docs/decisions.md",
         "docs/observability.md",
+          "docs/cms-observability.md",
         "firebase.json",
         "docs/cms-architecture.md",
         "firestore.rules",

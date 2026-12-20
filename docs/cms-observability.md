@@ -55,7 +55,9 @@ Public production pages send cookieless signals to the existing GA4 stream by de
 The browser uses the public blog's existing end marker to find the article body. The browser adds time while that body intersects the viewport in a visible tab. It sends whole milliseconds when entering the background or leaving the page. If the reader returns, the next event reports only the additional time. Intervals shorter than one second stay pending for the next report, and individual reports are capped at 30 minutes. This measures time with the article visible, which can include time with no interaction.
 
 - **Dynatrace** receives `content.read_time` from the existing web Function’s same-origin reader endpoint. Events carry `content.slug`, `content.read_time_ms` and an in-memory `content.view_id` that lasts for one document. The endpoint validates a small fixed payload and limits delivery to 120 events per minute per instance. It forwards directly using the existing ingest secret. Delivery is best effort with no Firestore outbox writes or retries for these events.
-- **GA4** receives `article_read_time` with `article_read_time_ms` and `article_slug`. Register an event-scoped custom metric for `article_read_time_ms` with unit milliseconds and an event-scoped custom dimension for `article_slug` to use them in reports. The existing `page_view` and Google’s general engagement metrics remain independent. Cookieless signals are used for modeling and may be absent from reports when Google’s traffic thresholds are unmet.
+- **GA4** uses the custom event `article_read_time` with `article_read_time_ms` and `article_slug`. The existing `page_view` and Google’s general engagement metrics remain independent. Cookieless signals are used for modeling and may be absent from reports when Google’s traffic thresholds are unmet.
+
+In the site's GA4 property, open **Explore → Article reading time → By article**. **Total article reading time** is an event-scoped custom metric for `article_read_time_ms` in milliseconds. **Average article read time** divides `{Total article reading time}` by `{Views}` in milliseconds. The exploration groups the timing events and the views by **Page path and screen class**. Keep page views in scope so several timing intervals from one article view contribute to its total without increasing the denominator. The table shows paths with measured time and uses data from December 20, 2026 onward, when the custom metric was registered. Allow 24–48 hours for custom metric processing. [Google Analytics custom metric guidance](https://support.google.com/analytics/answer/14239619)
 
 Opt-in RUM still sends `content.viewed` and `content.read_completed` for blog articles and one `content.search_query` per public search overlay opening. The completion marker requires at least ten seconds of visible article body time. Search events carry only a result-presence flag, and searches that can include invited posts are excluded. All reader business events use provider `harithsa-notes.reader` and describe browser activity.
 
@@ -71,7 +73,7 @@ fetch bizevents, from: now()-7d
 | sort visits desc
 ```
 
-For release verification, observe a single cookieless page view, a foreground reading interval, tab hiding, and the resulting GA4 request and Grail record. Repeat after clicking Turn analytics off and confirm both browser sends stop. Validate an opted-in test visit in GA DebugView and confirm private and preview routes make neither send.
+For release verification, observe a single cookieless page view, a foreground reading interval, tab hiding, and the resulting GA4 request and Grail record. Repeat after clicking Turn analytics off and confirm both browser sends stop. Validate an opted-in test visit in GA DebugView and confirm private and preview routes make neither send. Record the Google collector response separately from event visibility in GA4 and rows in the exploration.
 
 ## Trusted CI reports
 
