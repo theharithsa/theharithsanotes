@@ -1,6 +1,7 @@
 export const site = {
   title: "The Harithsa Notes",
   author: "Vishruth Harithsa",
+  authorJobTitle: "Lead Technical Account Manager",
   url: "https://theharithsanotes.com",
   description:
     "Notes on observability, artificial intelligence, and a life of learning. A personal journal by Vishruth Harithsa, from Bengaluru.",

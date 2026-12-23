@@ -1,3 +1,5 @@
+import { site } from "../data/site";
+
 export const sectionMeta = {
   home: {
     light: "#f9f6ef",
@@ -49,8 +51,7 @@ export const sectionMeta = {
   "meet-vish": {
     light: "#efe1ce",
     dark: "#3c3228",
-    description:
-      "Meet Vishruth Harithsa, a Senior Customer Success Engineer at Dynatrace in Bengaluru, builder, reader and curious lifelong learner.",
+    description: `Meet Vishruth Harithsa, a ${site.authorJobTitle} at Dynatrace in Bengaluru, builder, reader and curious lifelong learner.`,
   },
   gallery: {
     light: "#e1e8d7",
