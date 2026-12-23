@@ -1,3 +1,7 @@
+# Meet Vish metadata / issue #160
+
+The public title is Lead Technical Account Manager. The default biography, search and social descriptions, and Person structured data read the same title. The rendered-site test checks all three surfaces. Check the metadata on production after deployment, as the published biography was already correct when inspected.
+
 # Public article reading analytics / issue #157
 
 PR #158 merged as `93c2f64`. The browser measures foreground article-body visibility and reports intervals to GA4 and the web Function’s reader endpoint. The footer opt-out stops both sends. Analytics cookies and full Dynatrace RUM remain optional.

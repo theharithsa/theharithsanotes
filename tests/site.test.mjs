@@ -10,6 +10,7 @@ import { listening } from "../src/data/interests.ts";
 import { books, completedBooks } from "../src/data/books.ts";
 import { projects } from "../src/data/projects.ts";
 import { screenNotes } from "../src/data/screen-notes.ts";
+import { site } from "../src/data/site.ts";
 
 const root = new URL("../", import.meta.url);
 const sourceArticles = JSON.parse(
@@ -779,6 +780,33 @@ test("Home portrait asset is square and matches its uncropped image dimensions",
   ).metadata();
   assert.equal(metadata.width, 1200);
   assert.equal(metadata.height, 1200);
+});
+
+test("Meet Vish uses the public job title in its biography and metadata", async () => {
+  const page = await readPage("meet-vish/index.html");
+  const expectedTitle = site.authorJobTitle;
+  const head = page.split("</head>")[0];
+
+  for (const attribute of [
+    'name="description"',
+    'property="og:description"',
+    'name="twitter:description"',
+  ]) {
+    const description = head.match(
+      new RegExp(`<meta ${attribute} content="([^"]+)">`),
+    )?.[1];
+    assert.ok(description?.includes(expectedTitle), attribute);
+  }
+
+  const jsonLd = head.match(
+    /<script type="application\/ld\+json">([^<]+)<\/script>/,
+  )?.[1];
+  assert.ok(jsonLd, "Expected structured data in the page head");
+  const author = JSON.parse(jsonLd)["@graph"].find(
+    (entry) => entry["@type"] === "Person",
+  );
+  assert.equal(author?.jobTitle, expectedTitle);
+  assert.ok(page.includes(`<strong>${expectedTitle} at Dynatrace</strong>`));
 });
 
 test("Meet Vish signs the biography directly below its text with transparent ink", async () => {
