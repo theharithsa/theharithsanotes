@@ -1,4 +1,4 @@
-import { site } from "../data/site";
+import { site } from "../data/site.ts";
 
 export interface JournalPage {
   slug: string;
