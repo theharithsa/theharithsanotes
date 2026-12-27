@@ -141,6 +141,7 @@
       ],
       "entrypoints": [
         "src/pages/index.astro",
+          "src/pages/meet-vish.astro",
         "src/pages/[slug].astro",
         "src/scripts/telemetry.ts",
         "src/pages/admin.astro",

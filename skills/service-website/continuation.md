@@ -1,3 +1,9 @@
+# Meet Vish metadata / issue #160
+
+The public title is Lead Technical Account Manager. The default biography, search and social descriptions, and Person structured data read the same title. The rendered-site test checks Meet Vish metadata and the homepage Person job title. The published biography was already correct when inspected. Verify each metadata field on production after deployment.
+
+PR #165 includes pinned versions for the dependencies that blocked the required npm audit. Keep the audit enabled and review the pins when updating Astro or SVGO.
+
 # Public article reading analytics / issue #157
 
 PR #158 merged as `93c2f64`. The browser measures foreground article-body visibility and reports intervals to GA4 and the web Function’s reader endpoint. The footer opt-out stops both sends. Analytics cookies and full Dynatrace RUM remain optional.

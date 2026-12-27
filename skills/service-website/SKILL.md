@@ -24,6 +24,10 @@ Presentation/browsing: books.ts exposes only the 50 confirmed read books; book-g
 
 Public readership analytics starts without cookies. The footer controls the stored preference, and the existing blog end marker identifies which article to time. Route browser changes through `src/scripts/telemetry.ts` and keep the reader endpoint's strict payload, origin check, budget and server-only ingest credentials. The [analytics runbook](../../docs/cms-observability.md#browser-analytics-and-article-reading-time) defines events and verification.
 
+The public job title in `src/data/site.ts` supplies the default Meet Vish biography, its search and social descriptions, and the shared Person structured data. Check the live biography after a title change because published page copy can be edited in Workspace.
+
+The npm overrides for SVGO's CSS selector packages and `domutils` hold the audited dependency versions. Review the pins when Astro's dependencies resolve to patched versions, then run the build, site tests, and required npm audit before removing them.
+
 The GA4 **Article reading time** exploration reports total foreground article time divided by page views for each path. Preserve page views in the denominator when editing the exploration. Verify processed GA4 data separately from an accepted collector request.
 
 Use the task's shared workflow skill; keep this file about the actual service. Continuation owns the current work/evidence/next action.
