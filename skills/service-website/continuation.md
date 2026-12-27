@@ -1,6 +1,8 @@
 # Meet Vish metadata / issue #160
 
-The public title is Lead Technical Account Manager. The default biography, search and social descriptions, and Person structured data read the same title. The rendered-site test checks all three surfaces. Check the metadata on production after deployment, as the published biography was already correct when inspected.
+The public title is Lead Technical Account Manager. The default biography, search and social descriptions, and Person structured data read the same title. The rendered-site test checks Meet Vish metadata and the homepage Person job title. The published biography was already correct when inspected. Verify each metadata field on production after deployment.
+
+PR #165 includes pinned versions for the dependencies that blocked the required npm audit. Keep the audit enabled and review the pins when updating Astro or SVGO.
 
 # Public article reading analytics / issue #157
 

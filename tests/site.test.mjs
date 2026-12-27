@@ -782,7 +782,7 @@ test("Home portrait asset is square and matches its uncropped image dimensions",
   assert.equal(metadata.height, 1200);
 });
 
-test("Meet Vish uses the public job title in its biography and metadata", async () => {
+test("Meet Vish and the homepage use the public job title in their metadata", async () => {
   const page = await readPage("meet-vish/index.html");
   const expectedTitle = site.authorJobTitle;
   const head = page.split("</head>")[0];
@@ -798,14 +798,19 @@ test("Meet Vish uses the public job title in its biography and metadata", async 
     assert.ok(description?.includes(expectedTitle), attribute);
   }
 
-  const jsonLd = head.match(
-    /<script type="application\/ld\+json">([^<]+)<\/script>/,
-  )?.[1];
-  assert.ok(jsonLd, "Expected structured data in the page head");
-  const author = JSON.parse(jsonLd)["@graph"].find(
-    (entry) => entry["@type"] === "Person",
-  );
-  assert.equal(author?.jobTitle, expectedTitle);
+  for (const markup of [head, await readPage("index.html")]) {
+    const jsonLd = markup.match(
+      /<script type="application\/ld\+json">([^<]+)<\/script>/,
+    )?.[1];
+    assert.ok(jsonLd, "Expected structured data in the page head");
+    const graph = JSON.parse(jsonLd)["@graph"];
+    const author = graph.find((entry) => entry["@type"] === "Person");
+    assert.equal(author?.jobTitle, expectedTitle);
+    if (markup === head) {
+      const webPage = graph.find((entry) => entry["@type"] === "WebPage");
+      assert.ok(webPage?.description?.includes(expectedTitle));
+    }
+  }
   assert.ok(page.includes(`<strong>${expectedTitle} at Dynatrace</strong>`));
 });
 
