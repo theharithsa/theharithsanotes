@@ -211,16 +211,6 @@ const tables = [
           </div>
         </div>
         <div class="cms-table-region" id="cms-table-region" aria-busy="false">
-          <div
-            id="cms-collection-loading"
-            class="cms-table-placeholder cms-collection-placeholder"
-            aria-hidden="true"
-            hidden
-          >
-            {Array.from({ length: 6 }, () => (
-              <span></span>
-            ))}
-          </div>
           <div class="cms-table-scroll">
             <table class="cms-table">
               <thead>
@@ -234,6 +224,16 @@ const tables = [
               </thead>
               <tbody id="cms-rows"></tbody>
             </table>
+          </div>
+          <div
+            id="cms-collection-loading"
+            class="cms-table-placeholder cms-collection-placeholder"
+            aria-hidden="true"
+            hidden
+          >
+            {Array.from({ length: 6 }, () => (
+              <span></span>
+            ))}
           </div>
           <div class="cms-table-foot">
             <span id="cms-row-count" aria-live="polite"></span>
@@ -426,17 +426,42 @@ const tables = [
             id="cms-close"
             class="cms-close-button"
             aria-label="Close editor"
+            autofocus
           >
             ×
           </button>
         </div>
       </header>
-      <div class="cms-editor-scroll">
+      <div class="cms-editor-scroll" id="cms-editor-scroll">
         <div class="cms-editor-heading">
           <span class="cms-overline">A PAGE FROM YOUR NOTEBOOK</span>
           <h2 id="cms-entry-heading">Untitled</h2>
           <p id="cms-entry-message" role="status"></p>
         </div>
+        <p
+          id="cms-editor-load-state"
+          class="cms-editor-load-state"
+          role="status"
+        ></p>
+        <div
+          id="cms-editor-placeholder"
+          class="cms-table-placeholder cms-editor-placeholder"
+          aria-hidden="true"
+          hidden
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <button
+          id="cms-editor-retry"
+          class="cms-quiet-button"
+          type="button"
+          hidden
+        >
+          Try again
+        </button>
         <form
           id="cms-entry-fields"
           class="cms-entry-fields"

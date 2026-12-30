@@ -1,3 +1,7 @@
+# Workspace editor and loading / issue #167
+
+The rich text editor opens a centered caption box for a selected image. It reuses simple imported figures and saves the caption in the existing article HTML. The Workspace keeps the collection table header visible while loading and shows pending feedback for opening the editor, creating entries, loading history, uploading media and publishing. CSS honors reduced motion. Verify with a synthetic draft before release.
+
 # Meet Vish metadata / issue #160
 
 The public title is Lead Technical Account Manager. The default biography, search and social descriptions, and Person structured data read the same title. The rendered-site test checks Meet Vish metadata and the homepage Person job title. The published biography was already correct when inspected. Verify each metadata field on production after deployment.

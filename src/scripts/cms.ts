@@ -10,7 +10,6 @@ import { AuthRestoration, type AuthPhase } from "../lib/auth-restoration";
 import { firebaseConfig } from "../lib/firebase-config";
 import type { Entry, EntryData, Section } from "../server/models";
 import type { Editor } from "@tiptap/core";
-import { chartClasses } from "../lib/post-chart";
 import { setEditingAvailability } from "../lib/editor-state";
 import { developerSettings } from "./developer-settings";
 import { mediaComposer } from "./media-composer";
@@ -109,21 +108,35 @@ let editorGeneration = 0;
 let recoveryUid: string | null = null;
 const sessionRequests = new Set<Promise<unknown>>();
 let workspaceReady = false;
-let busyAction = false;
+let busyAction: "publish" | "unpublish" | "restore" | "upload" | null = null;
 let uploadTarget: string | ((url: string, alt: string) => void) | null = null;
 const publishKeys = new Map<string, string>();
 const developer = developerSettings(api);
 let labelRows: Entry[] = [];
+let workspaceRefreshGeneration = 0;
+function fillLabelOptions(list: HTMLDataListElement) {
+  list.replaceChildren(
+    ...labelRows.map((row) => {
+      const option = document.createElement("option");
+      option.value = String(row.data.title);
+      return option;
+    }),
+  );
+}
 async function refreshWorkspace() {
+  const generation = ++workspaceRefreshGeneration;
+  const stillCurrent = () =>
+    workspaceReady && generation === workspaceRefreshGeneration;
   try {
     const result = await api<{ counts: Record<string, number> }>("workspace");
+    if (!stillCurrent()) return;
     document
       .querySelectorAll<HTMLElement>("[data-cms-count]")
       .forEach((node) => {
         node.textContent = String(result.counts[node.dataset.cmsCount!] ?? 0);
       });
     let cursor: string | null = null;
-    labelRows = [];
+    const labels: Entry[] = [];
     do {
       const result: { entries: Entry[]; next: string | null } = await api<{
         entries: Entry[];
@@ -132,11 +145,15 @@ async function refreshWorkspace() {
         "entries/tags" +
           (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
       );
-      labelRows.push(...result.entries);
+      if (!stillCurrent()) return;
+      labels.push(...result.entries);
       cursor = result.next;
-    } while (cursor && labelRows.length < 1000);
+    } while (cursor && labels.length < 1000);
+    labelRows = labels;
+    form.querySelectorAll("datalist").forEach(fillLabelOptions);
   } catch {
-    message("Collection counts could not refresh. Your saved content is safe.");
+    if (stillCurrent())
+      message("Collection details could not refresh. Try Refresh.");
   }
 }
 async function showWorkspace() {
@@ -298,6 +315,8 @@ function removeCopy(id: string) {
   } catch {}
 }
 function updateState() {
+  const editorReady = form.dataset.state === "ready";
+  const locked = !editorReady || busyAction !== null;
   form
     .querySelectorAll<
       | HTMLInputElement
@@ -305,35 +324,53 @@ function updateState() {
       | HTMLSelectElement
       | HTMLButtonElement
     >("input,textarea,select,button")
-    .forEach((input) => (input.disabled = busyAction));
-  setEditingAvailability(rich, busyAction);
+    .forEach((input) => (input.disabled = locked));
+  setEditingAvailability(rich, locked);
   const dirty = dirtyVersion !== savedVersion;
-  const label = saving
-    ? "Saving…"
-    : dirty
-      ? "Unsaved changes"
-      : current?.publishedRevision === current?.draftRevision
-        ? "Published · saved"
-        : "Saved draft";
-  element("cms-save-state").textContent = label;
+  const label =
+    busyAction === "restore"
+      ? "Restoring revision…"
+      : busyAction === "upload"
+        ? "Uploading media…"
+        : saving
+          ? "Saving…"
+          : dirty
+            ? "Unsaved changes"
+            : current?.publishedRevision === current?.draftRevision
+              ? "Published · saved"
+              : "Saved draft";
+  element("cms-save-state").textContent = editorReady ? label : "";
+  element("cms-save-state").toggleAttribute(
+    "data-pending",
+    Boolean(saving) || busyAction === "upload",
+  );
+  publishButton.setAttribute("aria-busy", String(busyAction === "publish"));
   publishButton.disabled =
     Boolean(saving) ||
-    busyAction ||
+    locked ||
     !current ||
     (!dirty && current.publishedRevision === current.draftRevision);
   publishButton.textContent =
-    current?.publishedRevision === current?.draftRevision && !dirty
-      ? "Published"
-      : busyAction
-        ? "Publishing…"
+    busyAction === "publish"
+      ? "Publishing…"
+      : current?.publishedRevision === current?.draftRevision && !dirty
+        ? "Published"
         : "Publish";
-  element<HTMLButtonElement>("cms-save").disabled = !dirty || Boolean(saving);
-  element<HTMLButtonElement>("cms-unpublish").hidden =
+  element<HTMLButtonElement>("cms-save").disabled =
+    locked || !dirty || Boolean(saving);
+  const history = element<HTMLButtonElement>("cms-history");
+  history.disabled = locked || history.getAttribute("aria-busy") === "true";
+  const unpublish = element<HTMLButtonElement>("cms-unpublish");
+  unpublish.disabled = locked;
+  unpublish.setAttribute("aria-busy", String(busyAction === "unpublish"));
+  unpublish.textContent =
+    busyAction === "unpublish" ? "Unpublishing…" : "Unpublish this entry";
+  unpublish.hidden =
     !current ||
     current.publishedRevision === null ||
     current.section === "pages";
   element<HTMLButtonElement>("cms-preview").disabled =
-    current?.section === "tags";
+    locked || current?.section === "tags";
   element<HTMLButtonElement>("cms-preview").title =
     current?.section === "tags"
       ? "Labels appear in collection filters, not standalone pages"
@@ -532,6 +569,7 @@ function renderRows() {
     const name = document.createElement("td");
     const link = document.createElement("button");
     link.className = "cms-entry-link";
+    link.dataset.entryId = row.id;
     link.type = "button";
     link.textContent = String(row.data.title ?? "Untitled");
     link.addEventListener("click", () => {
@@ -1069,11 +1107,7 @@ function createField(field: Field) {
   ) {
     const list = document.createElement("datalist");
     list.id = id + "-options";
-    for (const row of labelRows) {
-      const option = document.createElement("option");
-      option.value = String(row.data.title);
-      list.append(option);
-    }
+    fillLabelOptions(list);
     holder.append(list);
     input.setAttribute("list", list.id);
   }
@@ -1208,16 +1242,16 @@ function createFeatures() {
 }
 async function createRichEditor(generation: number) {
   const [
-    { Editor, Node, Extension },
+    { Editor, Extension },
     { default: StarterKit },
-    { default: Image },
+    { CaptionedImage, JournalFigure, JournalCaption },
     { TableKit },
     { default: Placeholder },
     { PostCallout, PostImageGrid, PostImageMosaic, PostMediaBlock },
   ] = await Promise.all([
     import("@tiptap/core"),
     import("@tiptap/starter-kit"),
-    import("@tiptap/extension-image"),
+    import("./image-captions"),
     import("@tiptap/extension-table"),
     import("@tiptap/extension-placeholder"),
     import("./post-blocks"),
@@ -1244,30 +1278,6 @@ async function createRichEditor(generation: number) {
   );
   details.append(summary, ...metadata.filter((item) => item !== titleField));
   form.append(field, details);
-  const Figure = Node.create({
-    name: "journalFigure",
-    group: "block",
-    content: "block+",
-    addAttributes: () => ({
-      chartClass: {
-        default: null,
-        parseHTML: (element: HTMLElement) =>
-          chartClasses.find((name) => element.classList.contains(name)) ?? null,
-        renderHTML: (attrs) =>
-          attrs.chartClass ? { class: attrs.chartClass } : {},
-      },
-      "data-chart-max": { default: null },
-    }),
-    parseHTML: () => [{ tag: "figure" }],
-    renderHTML: ({ HTMLAttributes }) => ["figure", HTMLAttributes, 0],
-  });
-  const Caption = Node.create({
-    name: "journalCaption",
-    group: "block",
-    content: "inline*",
-    parseHTML: () => [{ tag: "figcaption" }],
-    renderHTML: () => ["figcaption", 0],
-  });
   const Anchors = Extension.create({
     name: "journalAnchors",
     addGlobalAttributes: () => [
@@ -1291,13 +1301,19 @@ async function createRichEditor(generation: number) {
         heading: { levels: [2, 3, 4] },
         link: { openOnClick: false },
       }),
-      Image,
+      CaptionedImage,
       TableKit.configure({ table: { resizable: true } }),
       Placeholder.configure({
-        placeholder: "Start with a thought. Give it some room.",
+        includeChildren: true,
+        placeholder: ({ node, pos }) =>
+          node.type.name === "journalCaption"
+            ? "Write a caption…"
+            : pos === 0
+              ? "Start with a thought. Give it some room."
+              : "",
       }),
-      Figure,
-      Caption,
+      JournalFigure,
+      JournalCaption,
       Anchors,
       PostCallout,
       PostImageGrid,
@@ -1486,6 +1502,20 @@ async function createRichEditor(generation: number) {
   ];
   populateEditorToolbar(toolbar, rich, new Map(commands));
 }
+function editorPhase(state: "loading" | "ready" | "error") {
+  form.dataset.state = state;
+  form.hidden = state !== "ready";
+  form.setAttribute("aria-busy", String(state === "loading"));
+  element("cms-editor-placeholder").hidden = state !== "loading";
+  element("cms-editor-retry").hidden = state !== "error";
+  element("cms-editor-load-state").textContent =
+    state === "loading"
+      ? "Opening editor…"
+      : state === "error"
+        ? "The editor could not load. Try again."
+        : "";
+  updateState();
+}
 async function renderEditor() {
   const generation = ++editorGeneration;
   rich?.destroy();
@@ -1495,6 +1525,10 @@ async function renderEditor() {
   element("cms-editor-collection").textContent =
     descriptions[current.section].title;
   element("cms-revision-list").hidden = true;
+  element("cms-revision-list").replaceChildren();
+  element("cms-revision-list").setAttribute("aria-busy", "false");
+  element("cms-history").setAttribute("aria-busy", "false");
+  editorPhase("loading");
   fieldsFor(current.section).forEach(createField);
   if (current.section === "projects") createFeatures();
   if (
@@ -1509,9 +1543,15 @@ async function renderEditor() {
       "people",
     ].includes(current.section) ||
     (current.section === "pages" && current.data.slug === "meet-vish")
-  )
-    await createRichEditor(generation);
-  updateState();
+  ) {
+    try {
+      await createRichEditor(generation);
+    } catch {
+      if (generation === editorGeneration && dialog.open) editorPhase("error");
+      return;
+    }
+  }
+  if (generation === editorGeneration && current) editorPhase("ready");
 }
 async function openEntry(entry: Entry) {
   if (current && dialog.open && !(await flushSave())) return;
@@ -1534,16 +1574,30 @@ async function openEntry(entry: Entry) {
       );
     }
   } catch {}
+  const rendering = renderEditor();
   if (!dialog.open) dialog.showModal();
-  await renderEditor();
+  element("cms-editor-scroll").scrollTop = 0;
+  await rendering;
 }
 async function closeEditor() {
   if (busyAction) return;
   if (!(await flushSave())) return;
+  editorGeneration++;
   rich?.destroy();
   rich = null;
+  const entryId = current?.id;
   dialog.close();
   current = null;
+  if (document.activeElement === document.body && entryId) {
+    // Autosave can replace the table row that originally opened the dialog.
+    Array.from(
+      element("cms-rows").querySelectorAll<HTMLButtonElement>(
+        "[data-entry-id]",
+      ),
+    )
+      .find((button) => button.dataset.entryId === entryId)
+      ?.focus();
+  }
 }
 async function refreshAudit() {
   try {
@@ -1584,20 +1638,44 @@ function publicPath(entry: Entry) {
             : `/${entry.section}/${slug}`;
 }
 
-element<HTMLButtonElement>("cms-new").addEventListener("click", async () => {
-  try {
-    const entry = await api<Entry>(`entries/${section}`, {
-      method: "POST",
-      body: JSON.stringify({ data: defaultData(section) }),
-    });
-    rows.unshift(entry);
-    renderRows();
-    await openEntry(entry);
-  } catch (error) {
-    message(
-      error instanceof Error ? error.message : "The entry could not be created",
-    );
-  }
+element<HTMLButtonElement>("cms-new").addEventListener(
+  "click",
+  async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    if (button.disabled || !workspaceReady) return;
+    const target = section;
+    const session = workspaceSession.version;
+    const stillHere = () =>
+      workspaceReady &&
+      workspaceSession.version === session &&
+      section === target &&
+      location.hash !== "#developer";
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    try {
+      const entry = await api<Entry>(`entries/${target}`, {
+        method: "POST",
+        body: JSON.stringify({ data: defaultData(target) }),
+      });
+      if (!stillHere()) return;
+      if (!rows.some((row) => row.id === entry.id)) rows.unshift(entry);
+      renderRows();
+      await openEntry(entry);
+    } catch (error) {
+      if (stillHere())
+        message(
+          error instanceof Error
+            ? error.message
+            : "The entry could not be created",
+        );
+    } finally {
+      button.disabled = false;
+      button.setAttribute("aria-busy", "false");
+    }
+  },
+);
+element<HTMLButtonElement>("cms-editor-retry").addEventListener("click", () => {
+  void renderEditor();
 });
 element<HTMLButtonElement>("cms-save").addEventListener("click", () => {
   void flushSave();
@@ -1612,7 +1690,7 @@ dialog.addEventListener("cancel", (event) => {
 publishButton.addEventListener("click", async () => {
   if (!current || busyAction || !(await flushSave())) return;
   const entry = current;
-  busyAction = true;
+  busyAction = "publish";
   updateState();
   const key = `${entry.id}:${entry.draftRevision}`;
   const idempotency = publishKeys.get(key) ?? crypto.randomUUID();
@@ -1641,7 +1719,7 @@ publishButton.addEventListener("click", async () => {
         : "Publication could not be confirmed. Your draft is safe.",
     );
   } finally {
-    busyAction = false;
+    busyAction = null;
     updateState();
   }
 });
@@ -1671,7 +1749,7 @@ element<HTMLButtonElement>("cms-unpublish").addEventListener(
       )
     )
       return;
-    busyAction = true;
+    busyAction = "unpublish";
     try {
       updateState();
       current = await api<Entry>(
@@ -1694,26 +1772,36 @@ element<HTMLButtonElement>("cms-unpublish").addEventListener(
           : "This entry could not be unpublished",
       );
     } finally {
-      busyAction = false;
+      busyAction = null;
       updateState();
     }
   },
 );
 element<HTMLButtonElement>("cms-history").addEventListener(
   "click",
-  async () => {
-    if (!current || !(await flushSave())) return;
+  async (event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    if (!current || button.disabled) return;
+    const generation = editorGeneration;
+    const entry = current;
     const list = element("cms-revision-list");
-    list.replaceChildren();
-    list.hidden = false;
+    button.setAttribute("aria-busy", "true");
+    updateState();
     try {
+      if (!(await flushSave()) || generation !== editorGeneration) return;
+      list.replaceChildren();
+      list.setAttribute("aria-busy", "true");
+      list.hidden = false;
+      editorMessage("Loading revision history…");
       const result = await api<{
         revisions: Array<{
           revision: number;
           createdAt: string;
           title: string;
         }>;
-      }>(`entries/${current.section}/${current.id}/revisions`);
+      }>(`entries/${entry.section}/${entry.id}/revisions`);
+      if (generation !== editorGeneration) return;
+      editorMessage(result.revisions.length ? "" : "No revisions yet.");
       for (const revision of result.revisions) {
         const row = document.createElement("div");
         const label = document.createElement("span");
@@ -1727,7 +1815,7 @@ element<HTMLButtonElement>("cms-history").addEventListener(
         restore.textContent = "Restore to draft";
         restore.addEventListener("click", async () => {
           if (!current || busyAction || !(await flushSave())) return;
-          busyAction = true;
+          busyAction = "restore";
           updateState();
           try {
             current = await api<Entry>(
@@ -1753,7 +1841,7 @@ element<HTMLButtonElement>("cms-history").addEventListener(
                 : "This revision could not be restored",
             );
           } finally {
-            busyAction = false;
+            busyAction = null;
             updateState();
           }
         });
@@ -1761,9 +1849,17 @@ element<HTMLButtonElement>("cms-history").addEventListener(
         list.append(row);
       }
     } catch (error) {
-      editorMessage(
-        error instanceof Error ? error.message : "History is unavailable",
-      );
+      if (generation === editorGeneration)
+        editorMessage(
+          error instanceof Error ? error.message : "History is unavailable",
+        );
+    } finally {
+      if (generation === editorGeneration) {
+        list.setAttribute("aria-busy", "false");
+        list.hidden = !list.childElementCount;
+        button.setAttribute("aria-busy", "false");
+        updateState();
+      }
     }
   },
 );
@@ -1775,9 +1871,11 @@ for (const fileInput of ["cms-file", "cms-media-file"])
       const file = input.files?.[0];
       const target = uploadTarget;
       input.value = "";
-      if (!file || !target || !current) return;
-      const id = current.id;
-      editorMessage("Preparing your media…");
+      uploadTarget = null;
+      if (!file || !target || !current || busyAction) return;
+      const entry = current;
+      busyAction = "upload";
+      updateState();
       try {
         const alt = String(current.data.imageAlt ?? current.data.alt ?? "");
         const data = new FormData();
@@ -1790,7 +1888,7 @@ for (const fileInput of ["cms-file", "cms-media-file"])
           width: number;
           height: number;
         }>("media", { method: "POST", body: data });
-        if (current?.id !== id) return;
+        if (current !== entry) return;
         if (typeof target === "function") target(result.url, alt);
         else {
           setValue(target, result.url);
@@ -1808,11 +1906,17 @@ for (const fileInput of ["cms-file", "cms-media-file"])
           "Media ready. It stays private until this entry is published.",
         );
       } catch (error) {
-        editorMessage(
-          error instanceof Error
-            ? error.message
-            : "Media upload failed. Your draft is safe.",
-        );
+        if (current === entry)
+          editorMessage(
+            error instanceof Error
+              ? error.message
+              : "Media upload failed. Your draft is safe.",
+          );
+      } finally {
+        if (current === entry) {
+          busyAction = null;
+          updateState();
+        }
       }
     },
   );
@@ -1938,6 +2042,7 @@ function workspacePhase(state: AuthPhase, detail?: string) {
 function clearWorkspace() {
   if (current && dirtyVersion !== savedVersion) keepCopy();
   workspaceReady = false;
+  workspaceRefreshGeneration++;
   loadingGeneration++;
   collectionPhase("idle");
   editorGeneration++;
@@ -1947,15 +2052,15 @@ function clearWorkspace() {
   rich = null;
   if (dialog.open) dialog.close();
   current = null;
+  busyAction = null;
+  uploadTarget = null;
   rows = [];
   labelRows = [];
   nextCursor = null;
   recoveryUid = null;
-  form.reset();
+  form.replaceChildren();
+  element("cms-revision-list").replaceChildren();
   element("cms-rows").replaceChildren();
-  form
-    .querySelectorAll<HTMLImageElement>("img")
-    .forEach((img) => img.removeAttribute("src"));
   document
     .querySelectorAll<HTMLElement>("[data-cms-count]")
     .forEach((node) => (node.textContent = "—"));
@@ -1984,16 +2089,15 @@ const workspaceSession = new AuthRestoration({
     ]);
     return me;
   },
-  enter: async (me) => {
-    const version = workspaceSession.version;
+  enter: (me) => {
     workspaceReady = true;
     recoveryUid = auth.currentUser!.uid;
     element("cms-environment").textContent =
       me.environment === "live" ? "PRIVATE WORKSPACE" : "PREVIEW WORKSPACE";
     section = currentSection();
-    await Promise.all([refreshWorkspace(), showWorkspace()]);
-    if (version === workspaceSession.version && workspaceReady)
-      void refreshAudit();
+    void refreshWorkspace();
+    void showWorkspace();
+    void refreshAudit();
   },
   denied: (error) =>
     error instanceof RequestError && [401, 403].includes(error.status),

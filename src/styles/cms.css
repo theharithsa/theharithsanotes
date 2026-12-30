@@ -10,6 +10,9 @@ body:has(#invitations-room) {
   --cms-muted: #536478;
   --cms-active: #dce6f5;
   --cms-accent: #3859a6;
+  --cms-motion-duration: 190ms;
+  --cms-motion-ease: cubic-bezier(0.2, 0.65, 0.25, 1);
+  --cms-loading-delay: 120ms;
   background: var(--cms-surface);
 }
 [data-theme="dark"] body:has(.cms-workspace),
@@ -468,7 +471,24 @@ body:has(#invitations-room) {
 }
 .cms-editor-dialog::backdrop {
   background: #121b1a55;
-  backdrop-filter: blur(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cms-editor-dialog[open] {
+    transition:
+      opacity var(--cms-motion-duration) var(--cms-motion-ease),
+      translate var(--cms-motion-duration) var(--cms-motion-ease);
+    @starting-style {
+      opacity: 0;
+      translate: 12px 0;
+    }
+  }
+  .cms-editor-dialog[open]::backdrop {
+    transition: background-color var(--cms-motion-duration)
+      var(--cms-motion-ease);
+    @starting-style {
+      background-color: transparent;
+    }
+  }
 }
 .cms-editor-top {
   display: flex;
@@ -516,6 +536,7 @@ body:has(#invitations-room) {
   height: calc(100dvh - 67px);
   overflow: auto;
   padding: 45px 65px 60px;
+  scrollbar-gutter: stable;
 }
 .cms-editor-heading h2 {
   font-family: var(--serif);
@@ -535,6 +556,62 @@ body:has(#invitations-room) {
   display: grid;
   gap: 16px;
   margin-top: 24px;
+}
+.cms-entry-fields[hidden],
+.cms-editor-placeholder[hidden] {
+  display: none;
+}
+.cms-editor-load-state {
+  color: var(--cms-muted);
+  font-size: 0.875rem;
+}
+.cms-editor-load-state:empty {
+  margin: 0;
+}
+.cms-editor-placeholder {
+  min-block-size: 360px;
+  margin-block-start: 24px;
+  padding: clamp(20px, 4vw, 48px);
+  align-content: start;
+  border: 1px solid var(--cms-border);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.cms-table-placeholder.cms-editor-placeholder span {
+  block-size: 0.9rem;
+}
+.cms-table-placeholder.cms-editor-placeholder span:first-child {
+  inline-size: 40%;
+  block-size: 1.1rem;
+  margin-block-end: 18px;
+}
+.cms-table-placeholder.cms-editor-placeholder span:last-child {
+  inline-size: 64%;
+}
+.cms-editor-dialog button[aria-busy="true"]::before,
+#cms-new[aria-busy="true"]::before,
+#cms-save-state[data-pending]::before {
+  content: "";
+  display: inline-block;
+  margin-inline-end: 0.45em;
+  inline-size: 0.75em;
+  block-size: 0.75em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.05em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cms-editor-dialog button[aria-busy="true"]::before,
+  #cms-new[aria-busy="true"]::before,
+  #cms-save-state[data-pending]::before {
+    animation: cms-progress 720ms linear infinite;
+  }
+}
+@keyframes cms-progress {
+  to {
+    transform: rotate(1turn);
+  }
 }
 .cms-field {
   display: grid;
@@ -743,6 +820,67 @@ body:has(#invitations-room) {
   max-width: 100%;
   height: auto;
   margin: 20px auto;
+}
+.cms-rich-editor .tiptap .cms-image-node {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-inline-size: 0;
+  margin-block: 16px;
+}
+.cms-rich-editor .tiptap figure > .cms-image-node,
+.cms-rich-editor
+  .tiptap
+  :is(.post-image-grid, .post-image-mosaic)
+  > .cms-image-node {
+  margin-block: 0;
+}
+.cms-rich-editor .tiptap .cms-image-node img {
+  margin: 0;
+  cursor: pointer;
+}
+.cms-image-node.ProseMirror-selectednode img {
+  outline: 2px solid var(--cms-accent);
+  outline-offset: 3px;
+}
+.cms-image-caption-action {
+  position: absolute;
+  inset-block-end: 8px;
+  align-self: end;
+  min-block-size: 36px;
+  color: var(--ink);
+  background: var(--cms-surface);
+  box-shadow: 0 2px 10px #0002;
+}
+.cms-image-caption-action:hover {
+  background: var(--cms-panel);
+}
+.cms-image-caption-action[hidden] {
+  display: none;
+}
+@media (pointer: coarse) {
+  .cms-image-caption-action {
+    min-block-size: 44px;
+  }
+}
+.cms-rich-editor.post-editor
+  .tiptap
+  figure:has(> .cms-image-node)
+  > figcaption {
+  min-block-size: 36px;
+  padding: 8px 12px;
+  border: 1px solid var(--cms-border);
+  border-radius: 6px;
+  background: var(--cms-surface);
+  text-align: center;
+}
+.cms-rich-editor .tiptap figcaption.is-empty::before {
+  content: attr(data-placeholder);
+  color: var(--cms-muted);
+  pointer-events: none;
+  float: left;
+  inline-size: 100%;
+  block-size: 0;
 }
 .cms-rich-editor .tiptap table {
   border-collapse: collapse;
@@ -1674,7 +1812,7 @@ body:has(#invitations-room) {
 .cms-table-placeholder span {
   height: 52px;
   border-radius: 5px;
-  background: var(--blue);
+  background: var(--cms-placeholder-tone);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -1683,8 +1821,13 @@ body:has(#invitations-room) {
   display: none;
 }
 
-/* Generic table skeletons never contain entry data. */
+/* The placeholders use the surface colors in both themes. */
 .cms-table-placeholder {
+  --cms-placeholder-tone: color-mix(
+    in oklab,
+    var(--cms-surface) 90%,
+    var(--cms-muted)
+  );
   --cms-glint: #ffffffb3;
 }
 [data-theme="dark"] .cms-table-placeholder {
@@ -1707,17 +1850,25 @@ body:has(#invitations-room) {
   animation-delay: 0.18s;
 }
 .cms-collection-placeholder {
-  padding: 22px 0;
-  animation: cms-loading-in 140ms ease-out;
+  gap: 6px;
+  padding: 10px 12px 12px;
+}
+.cms-collection-placeholder span {
+  block-size: 42px;
 }
 .cms-collection-placeholder[hidden] {
   display: none;
 }
-.cms-table-region[data-state="loading"] .cms-table-scroll {
-  display: none;
-}
-.cms-table-region[data-state="ready"] .cms-table-scroll {
-  animation: cms-table-reveal 240ms cubic-bezier(0.2, 0.6, 0.2, 1) backwards;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.cms-editor-placeholder, .cms-collection-placeholder):not([hidden]) {
+    animation: cms-loading-in var(--cms-motion-duration) ease-out
+      var(--cms-loading-delay) both;
+  }
+  .cms-table-region[data-state="ready"] .cms-table tbody,
+  .cms-editor-dialog .cms-entry-fields[data-state="ready"] {
+    animation: cms-table-reveal var(--cms-motion-duration)
+      var(--cms-motion-ease) backwards;
+  }
 }
 .cms-main[data-auth-state="ready"] .cms-collection {
   animation: cms-loading-in 180ms ease-out;
@@ -1738,7 +1889,7 @@ body:has(#invitations-room) {
 @keyframes cms-table-reveal {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -1747,16 +1898,16 @@ body:has(#invitations-room) {
 }
 @media (prefers-reduced-motion: reduce) {
   .cms-table-placeholder span::after,
-  .cms-collection-placeholder,
-  .cms-table-region[data-state="ready"] .cms-table-scroll,
   .cms-main[data-auth-state="ready"] .cms-collection {
     animation: none;
   }
 }
-.cms-table-region[data-state="appending"] {
-  display: flex;
-  flex-direction: column;
-}
-.cms-table-region[data-state="appending"] .cms-table-scroll {
-  order: -1;
+@media (forced-colors: active) {
+  .cms-table-placeholder span {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+  .cms-table-placeholder span::after {
+    display: none;
+  }
 }
