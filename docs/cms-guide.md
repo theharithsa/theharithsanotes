@@ -6,6 +6,8 @@ On narrow screens, open **Menu** to switch collections, access Developer Setting
 
 Choose Blog, Books, Projects, Podcasts, Entertainment, Photos, GoGs, Pages or Tags in the sidebar. Each collection has a searchable table and publication status. Open a row to edit its properties. Blog and GoGs include a rich text editor with headings, lists, quotes, code, links, images and tables. Existing article HTML is preserved until the body is edited.
 
+Select an image in the article and choose **Image caption**. Type directly in the caption box. You can also click an existing caption to edit it. The centered caption is part of the article and follows it through draft saves, preview and publication.
+
 Changes autosave as private revisions. **Publish** explicitly updates the public version. **Preview** opens the saved private draft in another tab. Public caches expire within 30 seconds. **History** restores a previous revision into a new draft; publish it when ready. **Unpublish** removes an entry from public pages while keeping its draft and revisions. Home and Meet Vish remain published and can be revised through Pages.
 
 The status filter separates Drafts, Published, Draft changes and Unpublished. A conflicting edit never silently overwrites a newer revision. Download your unsaved copy before choosing Reload. A recovery copy remains in the current browser tab’s session storage after a network interruption; it is removed on successful save or sign-out. Keep the tab open if browser storage is unavailable.

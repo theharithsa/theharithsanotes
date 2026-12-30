@@ -145,6 +145,7 @@
         "src/pages/[slug].astro",
         "src/scripts/telemetry.ts",
         "src/pages/admin.astro",
+        "src/scripts/cms.ts",
         "src/pages/api/cms/[...path].ts",
         "src/server/reader-analytics.ts",
         "src/pages/api/v1/[...path].ts",
@@ -161,6 +162,7 @@
           "docs/cms-observability.md",
         "firebase.json",
         "docs/cms-architecture.md",
+        "docs/cms-guide.md",
         "firestore.rules",
         "storage.rules",
         "firestore.indexes.json"
